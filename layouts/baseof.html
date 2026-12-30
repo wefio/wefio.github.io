@@ -8,9 +8,6 @@
 <link rel="canonical" href="{{ .Permalink }}">
 <link rel="alternate" type="application/rss+xml" href="{{ "index.xml" | relURL }}">
 {{ $reader := and .IsPage (ne .Section "pages") (ne .Layout "timeline") }}
-{{ if and .IsPage (eq .Section "posts") site.Params.statsUrl (not hugo.IsServer) (eq (urls.Parse site.BaseURL).Host "wefio.github.io") (not .Draft) (not .Params.sample) }}
-<link rel="preload" href="{{ site.Params.statsUrl }}" as="fetch" crossorigin="anonymous" referrerpolicy="no-referrer">
-{{ end }}
 {{ if $reader }}
 <script>
 // Restore the columns before the first layout and the page transition snapshot.
@@ -23,7 +20,7 @@ try {
 </script>
 {{ end }}
 <link rel="stylesheet" href="{{ "css/blog.css" | relURL }}?v=reads">
-<script defer src="{{ "js/site.js" | relURL }}?v=reads"></script>
+<script defer src="{{ "js/site.js" | relURL }}?v=reads2"></script>
 {{ if and .IsPage (in .Content "class=\"diagram\"") }}
 <script defer src="{{ "vendor/mermaid/mermaid.min.js" | relURL }}"></script>
 <script defer src="{{ "js/diagrams.js" | relURL }}"></script>

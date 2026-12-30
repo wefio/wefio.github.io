@@ -17,6 +17,25 @@
 <div class="meta">{{ range .GetTerms "categories" }}<a href="{{ .RelPermalink }}"><b>{{ .Title }}</b></a><i></i>{{ end }}{{ .Date.Format "2006 年 1 月 2 日" }}<i></i>阅读约 {{ .ReadingTime }} 分钟{{ if .Draft }} · 草稿{{ end }}
 {{ if and site.Params.statsUrl (not hugo.IsServer) (eq (urls.Parse site.BaseURL).Host "wefio.github.io") (not .Draft) (not .Params.sample) }}
 <span class="post-reads" data-stats="{{ site.Params.statsUrl }}" data-post="{{ .RelPermalink }}">{{ partial "glyph" "audio-lines" }}<span>近 7 天 — 次浏览</span></span>
+<script>
+// Start as soon as the byline is parsed, independently of deferred scripts.
+(async (el) => {
+  const label = el.querySelector("span");
+  try {
+    const response = await fetch(el.dataset.stats, {
+      signal: AbortSignal.timeout(10000), credentials: "omit", referrerPolicy: "no-referrer"
+    });
+    if (!response.ok) throw Error();
+    const { pages, start, end } = await response.json();
+    const count = pages[decodeURI(el.dataset.post)];
+    if (!Number.isFinite(count) || count < 0) throw Error();
+    label.textContent = "近 7 天 " + count.toLocaleString("zh-CN") + " 次浏览";
+    el.title = start + " 至 " + end + "（UTC） · Cloudflare Web Analytics";
+  } catch {
+    label.textContent = "浏览量暂不可用";
+  }
+})(document.currentScript.previousElementSibling);
+</script>
 {{ end }}</div>
 {{ end }}
 <h1>{{ .Title }}</h1><div class="body">{{ .Content }}</div>

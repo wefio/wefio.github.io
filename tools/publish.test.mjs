@@ -220,7 +220,7 @@ test("blog release in an isolated repository", async (t) => {
   assert.doesNotMatch(html("."), /class=giscus/);
   assert.match(html("."), /data-stats=https:\/\/wefio-blog-stats\.[^ >]+\/stats/);
   assert.match(html("posts/test-note"), /data-post=\/posts\/test-note\//);
-  assert.match(html("posts/test-note"), /rel=preload[^>]*as=fetch/);
+  assert.match(html("posts/test-note"), /fetch\(\w+\.dataset\.stats/);
   assert.match(html("posts/test-note"), /<span class=post-reads/);
   assert.doesNotMatch(html("."), /rel=preload[^>]*as=fetch/);
   for (const dir of [".", "posts/test-note", "posts/no-comments"])

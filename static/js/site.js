@@ -1,5 +1,5 @@
 "use strict";
-const stats = document.querySelector("[data-stats]");
+const stats = document.querySelector("button[data-stats]");
 if (stats) {
   const label = stats.querySelector("span");
   const panel = document.querySelector("#site-counts");
@@ -10,18 +10,16 @@ if (stats) {
   };
   const reads = (pages, path) =>
     "近 7 天 " + number(pages[decodeURI(path)]) + " 次浏览";
-  const loadStats = async () => {
-    if (panel && !panel.hidden) {
+  stats.onclick = async () => {
+    if (!panel.hidden) {
       panel.hidden = true;
       stats.setAttribute("aria-expanded", "false");
       for (const card of cards) card.hidden = true;
       label.textContent = "查看统计";
       return;
     }
-    if (panel) {
-      stats.disabled = true;
-      label.textContent = "查询中…";
-    }
+    stats.disabled = true;
+    label.textContent = "查询中…";
     try {
       const response = await fetch(stats.dataset.stats, {
         signal: AbortSignal.timeout(10000),
@@ -31,28 +29,22 @@ if (stats) {
       if (!response.ok) throw Error("Stats unavailable");
       const { pages, views, visits, start, end } = await response.json();
       stats.title = start + " 至 " + end + "（UTC） · Cloudflare Web Analytics";
-      if (panel) {
-        document.querySelector("#visits").textContent = number(visits);
-        document.querySelector("#views").textContent = number(views);
-        for (const card of cards) {
-          if (!Object.hasOwn(pages, decodeURI(card.dataset.views))) continue;
-          card.textContent = reads(pages, card.dataset.views);
-          card.hidden = false;
-        }
-        panel.hidden = false;
-        stats.setAttribute("aria-expanded", "true");
-        label.textContent = "收起";
-      } else {
-        label.textContent = reads(pages, stats.dataset.post);
+      document.querySelector("#visits").textContent = number(visits);
+      document.querySelector("#views").textContent = number(views);
+      for (const card of cards) {
+        if (!Object.hasOwn(pages, decodeURI(card.dataset.views))) continue;
+        card.textContent = reads(pages, card.dataset.views);
+        card.hidden = false;
       }
+      panel.hidden = false;
+      stats.setAttribute("aria-expanded", "true");
+      label.textContent = "收起";
     } catch {
-      label.textContent = panel ? "统计暂不可用，重试" : "浏览量暂不可用";
+      label.textContent = "统计暂不可用，重试";
     } finally {
-      if (panel) stats.disabled = false;
+      stats.disabled = false;
     }
   };
-  if (panel) stats.onclick = loadStats;
-  else loadStats();
 }
 const codeTools = document.querySelector("#code-tools");
 if (codeTools && navigator.clipboard) {
