@@ -1,0 +1,18 @@
+{{- if eq .Type "alert" -}}
+  {{- $type := lower .AlertType -}}
+  {{- $names := dict "tip" "提示" "note" "笔记" "info" "说明" "warning" "注意" "danger" "危险" "important" "重要" "question" "问题" "example" "示例" "caution" "小心" "success" "完成" "quote" "引用" -}}
+  {{- $label := or .AlertTitle (index $names $type) (title $type) -}}
+  {{- if .AlertSign -}}
+    <details class="callout callout-{{ $type }}" {{ if eq .AlertSign "+" }}open{{ end }}>
+      <summary>{{ $label }}</summary>
+      {{ .Text }}
+    </details>
+  {{- else -}}
+    <div class="callout callout-{{ $type }}">
+      <strong>{{ $label }}</strong>
+      {{ .Text }}
+    </div>
+  {{- end -}}
+{{- else -}}
+  <blockquote>{{ .Text }}</blockquote>
+{{- end -}}

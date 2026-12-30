@@ -57,7 +57,7 @@ a,
   align-items: center;
   gap: 8px;
 }
-svg {
+svg:not(.diagram svg, [id^="diagram-"]) {
   width: 19px;
   height: 19px;
   stroke-width: 1.8;
@@ -1372,6 +1372,91 @@ kbd {
 .body .highlight {
   max-width: 100%;
   overflow-x: auto;
+}
+.body .code-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #172132;
+  color: #c4d1e6;
+  font: 13px/1.5 Consolas, monospace;
+  padding: 5px 14px 5px 18px;
+  border-radius: 10px 10px 0 0;
+}
+.code-tools button {
+  padding: 5px;
+  font-family: "Segoe UI", sans-serif;
+}
+.code-tools button:hover {
+  color: white;
+}
+.code-tools button svg {
+  width: 15px;
+  height: 15px;
+}
+.body .code-tools + pre {
+  margin-top: 0;
+  border: 0;
+  border-radius: 0 0 10px 10px;
+}
+.body .diagram,
+.body .equation {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 1.3em auto;
+  text-align: center;
+}
+.body .diagram > svg {
+  display: block;
+  margin: auto;
+  width: 100%;
+  height: auto;
+}
+.body .equation math {
+  min-width: max-content;
+  margin-inline: auto;
+}
+.body .equation {
+  padding-block: 6px;
+  line-height: 1.35;
+}
+@media (max-width: 480px) {
+  .body .callout {
+    padding-inline: 13px;
+  }
+  .body .equation {
+    font-size: 0.93em;
+  }
+}
+.body .callout {
+  --accent: var(--blue);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 7%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  padding: 14px 19px;
+  margin: 1.3em 0;
+  font-size: 0.95em;
+}
+.body .callout-tip,
+.body .callout-success {
+  --accent: light-dark(#087764, #68d6bc);
+}
+.body :is(.callout-warning,.callout-caution,.callout-danger) {
+  --accent: light-dark(#a04409, #ffb575);
+}
+.callout > summary,
+.callout > strong:first-child {
+  color: var(--accent);
+  font-weight: 600;
+}
+.callout > summary {
+  cursor: pointer;
+}
+.body .callout > p {
+  margin: 0.4em 0;
+}
+.body .callout > :last-child {
+  margin-bottom: 0;
 }
 .body a {
   display: inline;

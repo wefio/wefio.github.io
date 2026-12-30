@@ -27,6 +27,11 @@ timeZone = "Asia/Shanghai"
     widths = [480,800,1280,1600]
 [markup.goldmark.parser]
   wrapStandAloneImageWithinParagraph = false
+[markup.goldmark.extensions.passthrough]
+  enable = true
+  [markup.goldmark.extensions.passthrough.delimiters]
+    block = [['$$', '$$']]
+    inline = [['$', '$']]
 [outputs]
   home = ["HTML", "RSS", "JSON"]
 [taxonomies]

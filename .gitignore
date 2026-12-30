@@ -1,4 +1,5 @@
 node_modules/
+/static/vendor/mermaid/
 public/
 resources/_gen/
 .hugo_build.lock

@@ -12,6 +12,7 @@
 ## 内容与导航
 
 - 保持 Markdown 可在 Obsidian 和 VS Code 中直接编辑。优先使用 Hugo 和主题已有能力，引入自定义语法前先确认标准 Markdown 无法满足需求。
+- 公式、Mermaid 和提示块由 `layouts/_markup/` 处理。Mermaid 由 `tools/site.mjs` 从 npm 依赖复制到忽略目录，避免提交生成的库文件。修改渲染时用 `posts/hello-blog/` 的后记检查实际效果、复制源码和折叠行为。
 - 新文章用 `npx hugo new content posts/my-note/index.md` 创建。保留默认草稿状态，图片放在文章目录内并使用相对路径。修改旧文章时保持目录名和永久链接稳定。
 - 分类和标签取自文章头部的 `categories` 和 `tags`。左侧菜单参照 `content/pages/about.md` 的 `menus.main`，用 `weight` 排序，用 `params.icon` 选择图标。避免在模板中重复维护这些列表。
 - `content/projects/` 只展示作者选定的项目和信息。不要自动导入 GitHub 仓库。

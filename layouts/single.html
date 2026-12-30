@@ -17,6 +17,9 @@
 <div class="meta">{{ range .GetTerms "categories" }}<a href="{{ .RelPermalink }}"><b>{{ .Title }}</b></a><i></i>{{ end }}{{ .Date.Format "2006 年 1 月 2 日" }}<i></i>阅读约 {{ .ReadingTime }} 分钟{{ if .Draft }} · 草稿{{ end }}</div>
 {{ end }}
 <h1>{{ .Title }}</h1><div class="body">{{ .Content }}</div>
+{{ if in .Content "class=\"highlight\"" }}
+<template id="code-tools"><div class="code-tools"><span></span><button type="button">{{ partial "glyph" "copy" }}<span aria-live="polite">复制</span></button></div></template>
+{{ end }}
 {{ if eq .Section "posts" }}{{ partial "continuation" . }}{{ end }}
 {{ if and (eq .Section "posts") (not .Draft) (not .Params.sample) (ne .Params.comments false) }}
   {{ partial "comments" . }}

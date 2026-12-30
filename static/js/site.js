@@ -1,4 +1,26 @@
 "use strict";
+const codeTools = document.querySelector("#code-tools");
+if (codeTools && navigator.clipboard) {
+  for (const pre of document.querySelectorAll(".body .highlight > pre")) {
+    const code = pre.querySelector("code");
+    if (!code) continue;
+    const bar = codeTools.content.firstElementChild.cloneNode(true);
+    bar.firstElementChild.textContent = code.dataset.lang || "text";
+    const label = bar.querySelector("button span");
+    let reset;
+    bar.querySelector("button").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        label.textContent = "已复制";
+      } catch {
+        label.textContent = "请手动复制";
+      }
+      clearTimeout(reset);
+      reset = setTimeout(() => (label.textContent = "复制"), 1800);
+    };
+    pre.before(bar);
+  }
+}
 const $ = (s) => document.querySelector(s);
 const on = (s, f) => {
   const el = $(s);

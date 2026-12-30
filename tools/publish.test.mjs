@@ -175,7 +175,8 @@ test("blog release in an isolated repository", async (t) => {
   fs.mkdirSync(closed);
   fs.writeFileSync(
     path.join(closed, "index.md"),
-    draft.replace("draft: true", "draft: false\ncomments: false"),
+    draft.replace("draft: true", "draft: false\ncomments: false") +
+      "\n行内 $x^2$ 与代码 `$x^2$`\n\n> [!question]- 答案\n> $$\n> \\frac{1}{2}\n> $$\n\n> [!tip]+ 提示\n> 试试\n\n> 普通引用\n\n```mermaid\nflowchart TD\n A --> B\n```\n",
   );
   const token = "0".repeat(32);
   execFileSync(
@@ -204,6 +205,18 @@ test("blog release in an isolated repository", async (t) => {
     /class=giscus data-repo=wefio\/wefio.github.io/,
   );
   assert.doesNotMatch(html("posts/no-comments"), /comments-title|class=giscus/);
+  const rich = html("posts/no-comments");
+  assert.equal(rich.match(/<math\b/g)?.length, 2);
+  assert.match(rich, /<mfrac>/);
+  assert.doesNotMatch(rich, /<mo>&gt;<\/mo>/);
+  assert.match(rich, /<details class="callout callout-question"><summary>答案/);
+  assert.match(rich, /<details class="callout callout-tip" open>/);
+  assert.match(rich, /<blockquote><p>普通引用/);
+  assert.match(rich, /vendor\/mermaid\/mermaid.min.js/);
+  assert.doesNotMatch(page, /mermaid.min.js/);
+  assert.ok(
+    fs.existsSync(path.join(cwd, "public/vendor/mermaid/mermaid.min.js")),
+  );
   assert.doesNotMatch(html("."), /class=giscus/);
   for (const dir of [".", "posts/test-note", "posts/no-comments"])
     assert.ok(html(dir).includes(`data-cf-beacon='{"token":"${token}"}'`));

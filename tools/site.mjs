@@ -1,10 +1,24 @@
 import hugo from "hugo-bin";
 import { spawn, spawnSync } from "node:child_process";
-import { watchFile, unwatchFile, mkdirSync, readFileSync } from "node:fs";
+import {
+  watchFile,
+  unwatchFile,
+  mkdirSync,
+  readFileSync,
+  copyFileSync,
+} from "node:fs";
 import index from "./index.cjs";
 import { withPublicContent } from "./samples.mjs";
 const dev = process.argv[2] === "dev";
 const args = process.argv.slice(3);
+// Ship the pinned browser build locally, including offline previews.
+mkdirSync("static/vendor/mermaid", { recursive: true });
+for (const file of ["dist/mermaid.min.js", "LICENSE"]) {
+  copyFileSync(
+    new URL("../node_modules/mermaid/" + file, import.meta.url),
+    "static/vendor/mermaid/" + file.split("/").at(-1),
+  );
+}
 if (!dev) {
   const result = withPublicContent(".", (extra) =>
     spawnSync(hugo, ["--cleanDestinationDir", "--minify", ...args, ...extra], {

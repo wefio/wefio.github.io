@@ -1,0 +1,15 @@
+{{- $block := eq .Type "block" -}}
+{{- $tex := .Inner -}}
+{{- /* Goldmark includes Markdown quote prefixes inside multiline math. */ -}}
+{{- if and $block (findRE "\n[ \t]*>[ >\t]*$" $tex) -}}
+  {{- $tex = replaceRE "(?m)^[ \t]*>[ \t]?" "" $tex -}}
+{{- end -}}
+{{- $result := try (transform.ToMath $tex (dict "displayMode" $block "output" "mathml")) -}}
+{{- if $result.Err -}}
+  {{- warnf "公式无法渲染 %s: %s" .Position $result.Err -}}
+  <code>{{ .Inner }}</code>
+{{- else if $block -}}
+  <div class="equation">{{ $result.Value }}</div>
+{{- else -}}
+  {{- $result.Value -}}
+{{- end -}}

@@ -20,6 +20,10 @@ try {
 </script>
 {{ end }}
 <link rel="stylesheet" href="{{ "css/blog.css" | relURL }}">
+{{ if and .IsPage (in .Content "class=\"diagram\"") }}
+<script defer src="{{ "vendor/mermaid/mermaid.min.js" | relURL }}"></script>
+<script defer src="{{ "js/diagrams.js" | relURL }}"></script>
+{{ end }}
 {{ if and .IsPage (in .Content "class=\"post-image\"") }}
 <link rel="stylesheet" href="{{ "photoswipe/photoswipe.css" | relURL }}">
 <script type="module" src="{{ "js/images.js" | relURL }}"></script>
