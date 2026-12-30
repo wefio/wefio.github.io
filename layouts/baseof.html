@@ -21,6 +21,9 @@ try {
 {{ end }}
 <link rel="stylesheet" href="{{ "css/blog.css" | relURL }}?v=reads3">
 <script defer src="{{ "js/site.js" | relURL }}?v=reads3"></script>
+{{ if and .IsPage (in .Content "<blog-experiment") }}
+<script type="module" src="{{ "lab/experiments.js" | relURL }}"></script>
+{{ end }}
 {{ if and .IsPage (in .Content "class=\"diagram\"") }}
 <script defer src="{{ "vendor/mermaid/mermaid.min.js" | relURL }}"></script>
 <script defer src="{{ "js/diagrams.js" | relURL }}"></script>

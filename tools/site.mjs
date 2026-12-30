@@ -19,6 +19,13 @@ for (const file of ["dist/mermaid.min.js", "LICENSE"]) {
     "static/vendor/mermaid/" + file.split("/").at(-1),
   );
 }
+mkdirSync("static/vendor/mujoco", { recursive: true });
+for (const name of ["mujoco.js", "mujoco.wasm"]) {
+  copyFileSync(
+    new URL("../node_modules/@mujoco/mujoco/" + name, import.meta.url),
+    "static/vendor/mujoco/" + name,
+  );
+}
 if (!dev) {
   const result = withPublicContent(".", (extra) =>
     spawnSync(hugo, ["--cleanDestinationDir", "--minify", ...args, ...extra], {

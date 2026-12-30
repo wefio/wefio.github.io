@@ -1,0 +1,13 @@
+{{- $kind := .Get "type" | default "mujoco" -}}
+{{- $name := .Get "name" | default "" -}}
+{{- if and (eq $kind "mujoco") (eq $name "inverted-pendulum") -}}
+<blog-experiment data-type="mujoco" data-name="inverted-pendulum">
+  <p>小车倒立摆实验需要启用 JavaScript。</p>
+</blog-experiment>
+{{- else if eq $kind "3dgs" -}}
+<blog-experiment data-type="3dgs" data-src="{{ .Get "src" }}" data-poster="{{ .Get "poster" }}">
+  <p>此处预留了 3D 高斯场景，查看器尚未启用。</p>
+</blog-experiment>
+{{- else -}}
+  {{- errorf "未知实验 %s/%s (%s)" $kind $name .Position -}}
+{{- end -}}

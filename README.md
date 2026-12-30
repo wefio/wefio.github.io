@@ -44,6 +44,22 @@ npm run dev
 - Obsidian 提示块首行写 `> [!tip] 标题`，内容各行以 `> ` 开头。将 `-` 或 `+` 紧接在右方括号后，可设置默认折叠或展开。
 - 高亮代码块可以一键复制。复制功能需要 HTTPS 或 localhost 等安全上下文。
 
+## 交互实验
+
+在 Markdown 正文单独一行插入以下短代码，运行 `npm run dev` 预览。
+
+```text
+{{< experiment type="mujoco" name="inverted-pendulum" >}}
+```
+
+点「启动实验」才会从本站加载 MuJoCo WebAssembly。点「向右推」，观察小车位置、摆角和控制力。重置保留参数，取消「自动平衡」后可以对照同样推力下的结果。离开可视区域时仿真暂停。
+
+3DGS 目前只保留场景和封面地址，页面显示占位说明，不下载场景。后续在 `static/lab/experiments.js` 注册 `3dgs`，模块导出 `mount(host)`，读取 `host.dataset.src` 和 `host.dataset.poster`，返回资源清理函数。
+
+```text
+{{< experiment type="3dgs" src="scene.splat" poster="preview.webp" >}}
+```
+
 ## 文章配图
 
 图片单独成段，前后各空一行。方括号里写替代文字，双引号里的说明显示在图片下方，也可以省略。

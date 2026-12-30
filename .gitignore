@@ -2,6 +2,7 @@ node_modules/
 .wrangler/
 .dev.vars*
 /static/vendor/mermaid/
+/static/vendor/mujoco/
 public/
 resources/_gen/
 .hugo_build.lock

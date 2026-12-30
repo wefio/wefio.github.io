@@ -176,6 +176,8 @@ test("blog release in an isolated repository", async (t) => {
   fs.writeFileSync(
     path.join(closed, "index.md"),
     draft.replace("draft: true", "draft: false\ncomments: false") +
+      '\n{{< experiment type="mujoco" name="inverted-pendulum" >}}\n' +
+      '\n{{< experiment type="3dgs" src="scene.splat" poster="view.webp" >}}\n' +
       "\n行内 $x^2$ 与代码 `$x^2$`\n\n> [!question]- 答案\n> $$\n> \\frac{1}{2}\n> $$\n\n> [!tip]+ 提示\n> 试试\n\n> 普通引用\n\n```mermaid\nflowchart TD\n A --> B\n```\n",
   );
   const token = "0".repeat(32);
@@ -206,6 +208,11 @@ test("blog release in an isolated repository", async (t) => {
   );
   assert.doesNotMatch(html("posts/no-comments"), /comments-title|class=giscus/);
   const rich = html("posts/no-comments");
+  assert.doesNotMatch(page, /lab\/experiments\.js/);
+  assert.match(rich, /lab\/experiments\.js/);
+  assert.match(rich, /data-name="?inverted-pendulum/);
+  assert.match(rich, /data-src="?scene\.splat"? data-poster="?view\.webp/);
+  assert.ok(fs.existsSync(path.join(cwd, "public/vendor/mujoco/mujoco.wasm")));
   assert.equal(rich.match(/<math\b/g)?.length, 2);
   assert.match(rich, /<mfrac>/);
   assert.doesNotMatch(rich, /<mo>&gt;<\/mo>/);
