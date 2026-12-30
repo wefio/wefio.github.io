@@ -6,11 +6,72 @@ const on = (s, f) => {
 };
 const header = $("#shell>header"),
   nav = $("header nav");
-function closeNav() {
-  header.classList.remove("drawer");
-  nav.classList.remove("open");
+const phone = matchMedia("(max-width: 740px)");
+const wide = matchMedia("(min-width: 971px)");
+const panels = [
+  { key: "left", name: "导航", button: $("#side"), panel: header },
+  {
+    key: "right",
+    name: "文章目录",
+    button: $("#toc-toggle"),
+    panel: $("#post-toc"),
+  },
+].filter((item) => item.button && item.panel);
+const prefs = document.documentElement.dataset;
+let drawer;
+function renderPanels() {
+  for (const item of panels) {
+    const setting = prefs[item.key];
+    const open = phone.matches
+      ? drawer === item
+      : setting === "open" ||
+        (!setting && item.key === "right" && wide.matches);
+    item.panel.classList.toggle("drawer", phone.matches && open);
+    item.panel.inert = !open;
+    item.button.setAttribute("aria-expanded", String(open));
+    item.button.title = (open ? "收起" : "展开") + item.name;
+    item.button.setAttribute("aria-label", item.button.title);
+  }
+  if (!panels.length) return;
+  $("article").inert = !!drawer;
+  document.body.classList.toggle("drawer-open", !!drawer);
 }
-on("#side", () => header.classList.add("drawer"));
+function closeNav() {
+  nav.classList.remove("open");
+  if (!drawer) return;
+  const previous = drawer;
+  drawer = null;
+  renderPanels();
+  previous.button.focus({ preventScroll: true });
+}
+for (const item of panels) {
+  item.button.onclick = () => {
+    if (phone.matches) {
+      drawer = item;
+      renderPanels();
+      item.panel.querySelector("button").focus({ preventScroll: true });
+    } else {
+      document.documentElement.classList.add("panels-ready");
+      const state = item.panel.inert ? "open" : "closed";
+      prefs[item.key] = state;
+      try {
+        localStorage.setItem("reader." + item.key, state);
+      } catch {}
+      renderPanels();
+    }
+  };
+}
+function syncPanels() {
+  drawer = null;
+  renderPanels();
+}
+phone.addEventListener("change", syncPanels);
+wide.addEventListener("change", syncPanels);
+renderPanels();
+on("#toc-close", closeNav);
+on("#post-toc", (event) => {
+  if (event.target.closest("a")) closeNav();
+});
 on("#mobile", () => nav.classList.toggle("open"));
 on("#drawerClose", closeNav);
 on("#veil", closeNav);
@@ -39,12 +100,6 @@ for (const [id, delta] of [
   on(id, () =>
     setSize(parseFloat(getComputedStyle($(".body")).fontSize) + delta),
   );
-on("#focus", () => {
-  const active = $(".read").classList.toggle("focus");
-  $("#focus span").textContent = active ? "退出专注" : "专注阅读";
-  $("#focus").setAttribute("aria-pressed", String(active));
-  progress();
-});
 const links = Array.from(document.querySelectorAll("#TableOfContents a"));
 function progress() {
   if (!$(".read")) return;
@@ -60,6 +115,7 @@ function progress() {
 }
 addEventListener("scroll", progress, { passive: true });
 addEventListener("resize", progress);
+if (panels.length) new ResizeObserver(progress).observe($("article"));
 progress();
 const dialog = $("dialog"),
   field = $("#keyword") || $("dialog input"),

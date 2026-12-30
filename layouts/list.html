@@ -1,5 +1,5 @@
 {{ define "main" }}
-<section class="single"><h2>{{ .Title }}</h2><div class="body">{{ .Content }}</div>
+<section class="single">{{ partial "section-heading.html" . }}
 {{ if eq .Section "projects" }}
 {{ range .Pages.ByWeight }}<a class="project" href="{{ .RelPermalink }}"><span class="tile">{{ partial "glyph" .Params.icon }}</span><span><strong>{{ .Title }}</strong><small>{{ .Description }}</small></span>{{ partial "glyph" "chevron-right" }}</a>{{ end }}
 {{ else }}{{ range .Pages.ByDate.Reverse }}{{ partial "row" . }}{{ end }}{{ end }}

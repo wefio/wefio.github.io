@@ -7,7 +7,88 @@
 <meta name="description" content="{{ .Description | default site.Params.subtitle }}">
 <link rel="canonical" href="{{ .Permalink }}">
 <link rel="alternate" type="application/rss+xml" href="{{ "index.xml" | relURL }}">
+{{ $reader := and .IsPage (ne .Section "pages") (ne .Layout "timeline") }}
+{{ if $reader }}
+<script>
+// Restore the columns before the first layout and the page transition snapshot.
+try {
+  for (const key of ["left", "right"]) {
+    const value = localStorage.getItem("reader." + key);
+    if (value !== null) document.documentElement.dataset[key] = value;
+  }
+} catch {}
+</script>
+{{ end }}
 <link rel="stylesheet" href="{{ "css/blog.css" | relURL }}">
+{{ if or .IsHome (and .IsPage (eq .Section "posts")) }}
+<style>@view-transition { navigation: auto; }</style>
+<script>
+// Register before first paint, including when restoring the home page from cache.
+function transitionPost(event) {
+  const transition = event.viewTransition;
+  if (!transition) return;
+  const leaving = event.type === "pageswap";
+  const other = leaving ? event.activation?.entry : window.navigation?.activation?.from;
+  const url = other?.url && new URL(other.url);
+  const path = url?.pathname;
+  const article = document.querySelector(".read article");
+  const card = article
+    ? path === "{{ site.Home.RelPermalink }}" && article
+    : [...document.querySelectorAll("main > a.story, main > a.featured")].find(link => link.pathname === path);
+  {{ if hugo.IsServer }}
+  // The embedded preview reports reduced motion. Exercise transitions locally by default.
+  const reduced = (article ? url : new URL(location.href))?.searchParams.get("motion") === "0";
+  {{ else }}
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  {{ end }}
+  if (!card || reduced) {
+    transition.skipTransition();
+    return;
+  }
+  const bounds = card.getBoundingClientRect();
+  if (bounds.bottom <= 0 || bounds.top >= innerHeight) {
+    transition.skipTransition();
+    return;
+  }
+  // Capture the visible part of the article, not the height of the entire post.
+  // Keep the page's scroll range intact when returning from midway through a post.
+  const offset = Math.max(0, -bounds.top);
+  if (article) {
+    const read = article.parentElement;
+    read.style.minHeight = read.getBoundingClientRect().height + "px";
+    article.style.setProperty("--capture-offset", offset + "px");
+    article.style.setProperty("--capture-height", innerHeight - Math.max(0, bounds.top) + 16 + "px");
+  }
+  card.classList.add("moving-post");
+  if (article && offset) article.scrollTop = offset;
+  const cleanup = () => {
+    card.classList.remove("moving-post");
+    if (article) {
+      article.parentElement.style.removeProperty("min-height");
+      article.style.removeProperty("--capture-offset");
+      article.style.removeProperty("--capture-height");
+    }
+  };
+  transition.finished.then(cleanup, cleanup);
+}
+addEventListener("pageswap", transitionPost);
+addEventListener("pagereveal", transitionPost);
+{{ if .IsPage }}
+// A normal return click should restore the exact position of the original card.
+addEventListener("click", event => {
+  if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+      event.shiftKey || event.altKey || !event.target.closest(".reader a")) return;
+  const nav = window.navigation;
+  if (!nav?.canGoBack) return;
+  const previous = nav.entries()[nav.currentEntry.index - 1];
+  if (previous?.url && new URL(previous.url).pathname === "{{ site.Home.RelPermalink }}") {
+    event.preventDefault();
+    history.back();
+  }
+});
+{{ end }}
+</script>
+{{ end }}
 <script defer src="{{ "js/site.js" | relURL }}"></script>
 </head>
 <body data-worker="{{ "nmg/worker.js" | relURL }}">
@@ -17,13 +98,13 @@
 {{ partial "navigation.html" . }}
 <div id="veil"></div>
 <main>
-{{ if not (and .IsPage (ne .Layout "timeline")) }}{{ partial "searchbar.html" . }}{{ end }}
+{{ if not $reader }}{{ partial "searchbar.html" . }}{{ end }}
 {{ block "main" . }}{{ end }}
-{{ if not (and .IsPage (ne .Layout "timeline")) }}<footer>{{ site.Title }}　 /　<a href="{{ "index.xml" | relURL }}">RSS</a>{{ if hugo.IsServer }}　·　本地预览{{ end }}</footer>{{ end }}
+{{ if not $reader }}<footer>{{ site.Title }}　 /　<a href="{{ "index.xml" | relURL }}">RSS</a>{{ if hugo.IsServer }}　·　本地预览{{ end }}</footer>{{ end }}
 </main>
-{{ if not (and .IsPage (ne .Layout "timeline")) }}{{ partial "widgets.html" . }}{{ end }}
+{{ if not $reader }}{{ partial "widgets.html" . }}{{ end }}
 </div>
-{{ if (and .IsPage (ne .Layout "timeline")) }}
+{{ if $reader }}
 <dialog><div class="flex" style="display:flex;margin-bottom:18px"><input type="search" aria-label="搜索文章" placeholder="搜索文章、标签和关键词…"><button id="closebtn" aria-label="关闭">{{ partial "glyph" "x" }}</button></div><div class="results" aria-live="polite"></div></dialog>
 {{ end }}
 </body></html>
