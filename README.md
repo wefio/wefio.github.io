@@ -48,4 +48,4 @@ npm run dev
 
 [Publish Hugo blog](https://github.com/wefio/wefio.github.io/actions/workflows/pages.yml) 在 main 推送时运行，也支持手动执行。构建任务安装依赖和主题、运行发布测试、按 Pages 地址生成站点和搜索索引。只有 public 目录会上传给部署任务。部署成功后访问 https://wefio.github.io/ 。
 
-构建失败时，检查对应运行记录中的第一个失败步骤。修复后推送 main 即可重新部署。若需回滚，可在 main 上用 git revert 撤销问题提交后推送。旧 master 保存 Jekyll 模板，日常写作与部署使用 main。
+构建失败时，检查对应运行记录中的第一个失败步骤。修复后推送 main 即可重新部署。若需回滚，可在 main 上用 git revert 撤销问题提交后推送。
