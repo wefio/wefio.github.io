@@ -2,13 +2,14 @@ import hugo from "hugo-bin";
 import { spawn, spawnSync } from "node:child_process";
 import { watchFile, unwatchFile, mkdirSync, readFileSync } from "node:fs";
 import index from "./index.cjs";
+import { withPublicContent } from "./samples.mjs";
 const dev = process.argv[2] === "dev";
 const args = process.argv.slice(3);
 if (!dev) {
-  const result = spawnSync(
-    hugo,
-    ["--cleanDestinationDir", "--minify", ...args],
-    { stdio: "inherit" },
+  const result = withPublicContent(".", (extra) =>
+    spawnSync(hugo, ["--cleanDestinationDir", "--minify", ...args, ...extra], {
+      stdio: "inherit",
+    }),
   );
   if (result.status !== 0) process.exit(result.status ?? 1);
   index("public");

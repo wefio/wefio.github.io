@@ -18,7 +18,8 @@ npm run dev
 - 左侧菜单参照 `content/pages/about.md` 中的 menus.main。weight 控制排序，params.icon 对应 assets/icons 中的 Lucide 图标。
 - `content/projects/` 每个 Markdown 文件代表手选的项目，实验室入口为 `content/lab/_index.md`。
 - 文末优先读取 related_posts 中的页面路径，再根据标签和分类匹配，跳过当前及相邻文章。
-- 示例仅保留在原开发机，已设为草稿并通过 .git/info/exclude 排除。新文章请新建目录。公开仓库的提交历史可见，请勿提交私人草稿。
+- 文章和项目在 YAML 属性中设置 `sample: true` 后，仅供本地预览，正式构建会排除它们。示例文章目录内的图片也会一起排除。要沿用示例，请替换内容，然后取消勾选 `sample` 或删除该属性。普通 `tags` 不影响发布。
+- Obsidian 博客插件会自动同步本地 Git 忽略规则。用其他编辑器修改示例属性或路径后，运行 `npm run samples`。Git 已跟踪的文件仍会显示改动。`draft: true` 控制草稿状态，无法保护公开仓库里的私人内容。
 
 ## Obsidian 发布
 

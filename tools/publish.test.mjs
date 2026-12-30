@@ -51,7 +51,7 @@ test("blog release in an isolated repository", (t) => {
     local = path.join(cwd, post);
   fs.mkdirSync(path.dirname(local), { recursive: true });
   const draft =
-    "---\ntitle: 发布演练\ndate: 2025-04-01\ndraft: true\ntags: [测试]\n---\n\n正文\n";
+    "---\ntitle: 发布演练\ndate: 2025-04-01\ndraft: true\nsample: false\ntags: [测试]\n---\n\n正文\n";
   fs.writeFileSync(local, draft);
   const run = (...args) =>
     exec(process.execPath, path.resolve("tools/publish.mjs"), file, ...args);
@@ -61,6 +61,52 @@ test("blog release in an isolated repository", (t) => {
   assert.equal(fs.readFileSync(local, "utf8"), draft);
   git("remote", "add", "origin", remote);
   git("push", "origin", "main");
+  const sync = () => exec(process.execPath, path.resolve("tools/samples.mjs"));
+  const sample = draft
+    .replace("sample: false", "sample: true")
+    .replace("draft: true", "draft: false");
+  const project = "content/projects/sample-regression.md";
+  const asset = "content/posts/test-note/hidden.txt";
+  fs.writeFileSync(local, sample);
+  fs.writeFileSync(path.join(cwd, asset), "private");
+  fs.writeFileSync(path.join(cwd, project), sample);
+  fs.writeFileSync(path.join(cwd, "content/private.canvas"), "{}");
+  fs.appendFileSync(path.join(cwd, ".git/info/exclude"), "\n/manual-rule\n");
+  sync();
+  assert.equal(
+    git("check-ignore", "--", post, asset, project),
+    [post, asset, project].join("\n"),
+  );
+  assert.throws(push, /示例文章/);
+  assert.throws(() => run(), /示例文章/);
+  exec(process.execPath, path.resolve("tools/site.mjs"), "build");
+  for (const output of [
+    "posts/test-note/index.html",
+    "posts/test-note/hidden.txt",
+    "projects/sample-regression/index.html",
+    "private.canvas",
+  ])
+    assert.equal(
+      fs.existsSync(path.join(cwd, "public", output)),
+      false,
+      output,
+    );
+  assert.doesNotMatch(
+    fs.readFileSync(path.join(cwd, "public/index.json"), "utf8"),
+    /test-note|sample-regression/,
+  );
+  fs.writeFileSync(local, draft);
+  fs.writeFileSync(
+    path.join(cwd, project),
+    draft.replace("sample: false\n", ""),
+  );
+  sync();
+  assert.equal(
+    git("check-ignore", "--", post, asset, project, "manual-rule"),
+    "manual-rule",
+  );
+  fs.unlinkSync(path.join(cwd, asset));
+  fs.unlinkSync(path.join(cwd, project));
   fs.writeFileSync(local, draft.replace("2025", "2099"));
   assert.throws(push, /未来日期/);
   fs.writeFileSync(local, draft);
@@ -78,6 +124,16 @@ test("blog release in an isolated repository", (t) => {
       "base64",
     ),
   );
+  const exclude = path.join(cwd, ".git/info/exclude");
+  const original = fs.readFileSync(exclude, "utf8");
+  fs.appendFileSync(exclude, "\n/" + post + "\n");
+  const state = git("status", "--porcelain", "-uall");
+  for (const attempt of [() => run(), push]) {
+    assert.throws(attempt, /文章被 Git 忽略[\s\S]*info[\\/]exclude/);
+    assert.equal(fs.readFileSync(local, "utf8"), draft);
+    assert.equal(git("status", "--porcelain", "-uall"), state);
+  }
+  fs.writeFileSync(exclude, original);
   assert.match(push(), /已推送/);
   const show = (p) => git("--git-dir=" + remote, "show", "main:" + p);
   assert.match(show(post), /draft: false/);

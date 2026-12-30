@@ -3,6 +3,7 @@ title = "wefio"
 theme = "stack"
 defaultContentLanguage = "zh-cn"
 hasCJKLanguage = true
+ignoreFiles = ['(?i)\.(base|canvas)$']
 timeZone = "Asia/Shanghai"
 [params]
   subtitle = "技术、实验与生活随笔"

@@ -6,19 +6,22 @@ import { fileURLToPath } from "node:url";
 import hugo from "hugo-bin";
 import { parseDocument } from "yaml";
 import index from "./index.cjs";
+import { syncSamples, withPublicContent } from "./samples.mjs";
 
 const fail = (message) => {
   throw new Error(message);
 };
-function article(source, send) {
+function article(source) {
   const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---[ \t]*(\r?\n|$)/);
   if (!match) fail("请为文章添加 YAML 属性");
   const doc = parseDocument(match[1]);
   if (doc.errors.length) fail(doc.errors[0].message);
   if (!String(doc.get("title") ?? "").trim() || !doc.get("date"))
     fail("请填写标题和日期");
-  if (send && doc.get("sample"))
-    fail("示例文章不能直接发布，请先替换内容并移除 sample");
+  if (doc.get("sample"))
+    fail(
+      "这是示例文章。替换内容后请将 sample 改为 false 或移除此属性，再发布。",
+    );
   if (doc.has("draft") && typeof doc.get("draft") !== "boolean")
     fail("draft 需要填写 true 或 false");
   if (!doc.get("draft")) return source;
@@ -37,10 +40,19 @@ function article(source, send) {
 function verify(work, slug, body) {
   const post = "content/posts/" + slug + "/index.md";
   fs.writeFileSync(path.join(work, post), body);
-  execFileSync(
-    hugo,
-    ["--source", work, "--themesDir", path.resolve("themes"), "--minify"],
-    { windowsHide: true, stdio: ["ignore", "pipe", "pipe"] },
+  withPublicContent(work, (extra) =>
+    execFileSync(
+      hugo,
+      [
+        "--source",
+        work,
+        "--themesDir",
+        path.resolve("themes"),
+        "--minify",
+        ...extra,
+      ],
+      { windowsHide: true, stdio: ["ignore", "pipe", "pipe"] },
+    ),
   );
   const out = path.join(work, "public");
   const link = "/posts/" + slug + "/";
@@ -68,8 +80,25 @@ export function publish(file, send = false) {
     }).trim();
   if (fs.realpathSync(post) !== path.resolve(post))
     fail("不支持链接到其他位置的文章");
+  syncSamples();
   const before = fs.readFileSync(post, "utf8"),
-    body = article(before, send);
+    body = article(before);
+  // Detect ignored drafts before changing draft status or marking images for Git.
+  if (
+    git("ls-files", "--others", "--ignored", "--exclude-standard", "--", post)
+  ) {
+    const rule = git(
+      "-c",
+      "core.quotepath=false",
+      "check-ignore",
+      "-v",
+      "--",
+      post,
+    );
+    fail(
+      "文章被 Git 忽略，无法发布。请检查匹配的规则或换用新文章目录。\n" + rule,
+    );
+  }
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "wefio-blog-"));
   try {
     if (!send) {

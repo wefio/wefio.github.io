@@ -18,6 +18,21 @@ class Dialog extends Modal {
 module.exports = class Blog extends Plugin {
   onload() {
     this.root = path.dirname(this.app.vault.adapter.getBasePath());
+    const refresh = (file) => {
+      if (file && file.extension !== "md" && !file.children) return;
+      clearTimeout(this.sampleTimer);
+      this.sampleTimer = setTimeout(() => {
+        this.exec("node", "tools/samples.mjs").catch(
+          (e) => new Notice(e.stderr || e.message),
+        );
+      }, 800);
+    };
+    this.app.workspace.onLayoutReady(() => {
+      for (const event of ["create", "modify", "rename", "delete"])
+        this.registerEvent(this.app.vault.on(event, refresh));
+      refresh();
+    });
+    this.register(() => clearTimeout(this.sampleTimer));
     this.busy = false;
     for (const [id, icon, name, handler] of [
       ["new", "file-plus", "新建文章", this.create],
@@ -153,6 +168,11 @@ module.exports = class Blog extends Plugin {
   }
   async publish(file) {
     const slug = this.post(file);
+    await this.exec("node", "tools/samples.mjs");
+    if (this.app.metadataCache.getCache(file)?.frontmatter?.sample === true)
+      throw Error(
+        "这是示例文章。替换内容后请将 sample 改为 false 或移除此属性。",
+      );
     const remotes = await this.exec("git", "remote");
     if (!remotes.split(/\s+/).includes("origin")) {
       new Notice("未配置 origin，本次仅在本地演练");
@@ -194,6 +214,7 @@ module.exports = class Blog extends Plugin {
     dialog.open();
   }
   async pull() {
+    await this.exec("node", "tools/samples.mjs");
     if (await this.exec("git", "status", "--porcelain"))
       throw Error("本地有未提交的修改，请先处理后再拉取");
     if ((await this.exec("git", "branch", "--show-current")) !== "main")
