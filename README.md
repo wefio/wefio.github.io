@@ -92,6 +92,12 @@ npm run dev
 
 统计 Worker 独立部署。进入 `worker/`，首次部署时使用 `wrangler deploy --var ACCOUNT_ID:你的账户ID`，再用 `wrangler secret put ANALYTICS_TOKEN` 设置仅限该账户的 Account Analytics Read 令牌。后续改动用 `wrangler deploy` 更新，保留线上变量。公开接口仅返回站点汇总和已发布文章路径对应的计数。修改接口地址时同步调整 `hugo.toml` 中的 `statsUrl`。本地预览不发起统计查询。
 
+## 收录和发布检查
+
+首页、正式文章、独立页面和有内容的专题栏目会写入站点地图。分类、标签、重复列表和空栏目保留站内导航，标记为 `noindex,follow`。单页可在 YAML 中设置 `noindex: true`，它仍会公开发布，私密内容请留在本地。Mermaid 在图表距离可视区域 500 像素以内时加载。
+
+正式构建后，Actions 在上传前运行 `python3 tools/check-site.py https://wefio.github.io/`，检查首页标题、规范网址、站内链接和锚点、robots.txt、站点地图、RSS 与搜索索引。脚本只使用 Python 标准库，参数应与构建时的 baseURL 一致。缺少图片替代文字只会提示，装饰图可以保留空描述。
+
 ## GitHub Pages
 
 [Publish Hugo blog](https://github.com/wefio/wefio.github.io/actions/workflows/pages.yml) 在 main 推送时运行，也支持手动执行。构建任务安装依赖和主题、运行发布测试、按 Pages 地址生成站点和搜索索引。只有 public 目录会上传给部署任务。部署成功后访问 https://wefio.github.io/ 。

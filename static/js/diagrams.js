@@ -42,7 +42,7 @@ async function drawDiagrams() {
     }
   }
 }
-if (window.mermaid && diagrams.length) {
+function startDiagrams() {
   drawDiagrams();
   let dark = document.body.classList.contains("dark");
   new MutationObserver(() => {
@@ -50,4 +50,25 @@ if (window.mermaid && diagrams.length) {
     dark = !dark;
     drawDiagrams();
   }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+}
+
+// Keep the source visible if the library is unavailable.
+const mermaidUrl = document.currentScript.dataset.mermaid;
+function loadMermaid() {
+  const script = document.createElement("script");
+  script.src = mermaidUrl;
+  script.onload = startDiagrams;
+  document.head.append(script);
+}
+if (diagrams.length) {
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      loadMermaid();
+    }, { rootMargin: "500px 0px" });
+    diagrams.forEach(({ box }) => observer.observe(box));
+  } else {
+    loadMermaid();
+  }
 }

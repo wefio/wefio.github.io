@@ -1,4 +1,35 @@
 "use strict";
+
+// Only greet returning readers. Leave newly opened background tabs alone.
+{
+  const original = document.title;
+  let timer, away = false;
+  function restore() {
+    clearTimeout(timer);
+    document.title = original;
+  }
+  function updateTitle() {
+    if (document.hidden) {
+      clearTimeout(timer);
+      away = true;
+      document.title = "(╯°□°)╯︵ ┻━┻ 你走了";
+    } else if (away) {
+      away = false;
+      document.title = "┬─┬ ノ( ' - 'ノ) 欢迎回来";
+      timer = setTimeout(restore, 2000);
+    }
+  }
+  document.addEventListener("visibilitychange", updateTitle);
+  window.addEventListener("pagehide", () => {
+    document.removeEventListener("visibilitychange", updateTitle);
+    away = false;
+    restore();
+  });
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) document.addEventListener("visibilitychange", updateTitle);
+  });
+}
+
 const stats = document.querySelector("#site-counts");
 if (stats) {
   const cards = document.querySelectorAll("[data-views]");

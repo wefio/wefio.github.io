@@ -1,0 +1,87 @@
+body.ASTEROIDSYEAH #shell,
+body.ASTEROIDSYEAH #shell *,
+body.ASTEROIDSYEAH #progress {
+  pointer-events: none;
+}
+body.ASTEROIDSYEAH #shell .flight-target {
+  pointer-events: auto;
+}
+#shell span.flight-target {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  margin: 0;
+  border-radius: inherit;
+}
+#shell .flight-icon { display: flex; }
+body.ASTEROIDSBLINK #shell .ASTEROIDSYEAHENEMY:not(.flight-target) {
+  outline: none;
+}
+body.ASTEROIDSBLINK #shell .flight-target {
+  outline: 2px dotted var(--blue);
+}
+#shell .flight-text { display: inline-block; }
+#shell .flight-frame {
+  outline: 1px dashed var(--blue);
+  outline-offset: -3px;
+}
+body.ASTEROIDSYEAH #widgets {
+  max-height: none;
+  position: static;
+}
+body.ASTEROIDSYEAH #searchbar { position: static; }
+body.ASTEROIDSYEAH #progress,
+body.ASTEROIDSYEAH #waifu,
+body.ASTEROIDSYEAH #waifu-toggle {
+  visibility: hidden;
+}
+#ASTEROIDS-NAVIGATION::before {
+  content: attr(data-progress);
+  display: block;
+  font: 13px/1.6 system-ui;
+  color: var(--blue);
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 4px 10px;
+}
+.flight-complete > :not(#flight-result) {
+  visibility: hidden !important;
+}
+#flight-result {
+  width: min(390px, 90vw);
+  text-align: center;
+  padding: 32px;
+  box-shadow: 0 20px 80px #142e6614;
+}
+#flight-result::backdrop {
+  background: var(--paper, transparent);
+  backdrop-filter: none;
+}
+#flight-result small {
+  font: 700 16px monospace;
+}
+#flight-result small span, #flight-result .desk {
+  color: var(--blue);
+}
+#flight-result .desk {
+  font: 700 25px/1.3 system-ui;
+  margin: 32px 0 20px;
+}
+#flight-result p {
+  color: var(--mut);
+  margin: 12px 0 24px;
+}
+#flight-result button {
+  background: var(--blue);
+  color: var(--bg);
+  padding: 10px 22px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+#flight-result footer {
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+  color: var(--mut);
+  font-size: 12px;
+}

@@ -219,7 +219,13 @@ test("blog release in an isolated repository", async (t) => {
   assert.match(rich, /<details class="callout callout-question"><summary>答案/);
   assert.match(rich, /<details class="callout callout-tip" open>/);
   assert.match(rich, /<blockquote><p>普通引用/);
-  assert.match(rich, /vendor\/mermaid\/mermaid.min.js/);
+  assert.match(rich, /data-mermaid="?\/vendor\/mermaid\/mermaid\.min\.js/);
+  assert.doesNotMatch(rich, /<script[^>]*src="?\/vendor\/mermaid\//);
+  assert.match(html("."), /<h1\b[^>]*>.*wefio/);
+  assert.match(html("pages"), /name=robots content="noindex,follow"/);
+  const sitemap = fs.readFileSync(path.join(cwd, "public/sitemap.xml"), "utf8");
+  assert.match(sitemap, /\/posts\/test-note\/<\/loc>/);
+  assert.doesNotMatch(sitemap, /\/(pages|categories|tags)\//);
   assert.doesNotMatch(page, /mermaid.min.js/);
   assert.ok(
     fs.existsSync(path.join(cwd, "public/vendor/mermaid/mermaid.min.js")),
@@ -230,6 +236,9 @@ test("blog release in an isolated repository", async (t) => {
     /data-stats=https:\/\/wefio-blog-stats\.[^ >]+\/stats/,
   );
   assert.match(html("."), /文章总数/);
+  assert.match(html("."), /live2d-widgets@1\.0\.1/);
+  assert.match(html("."), /src="?\/flight\.js/);
+  assert.doesNotMatch(rich, /src="?\/flight\.js/);
   assert.match(html("."), /data-views=\/posts\/test-note\//);
   assert.doesNotMatch(
     html("."),

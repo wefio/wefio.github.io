@@ -122,7 +122,7 @@ async function downloadImage(slide, jpeg) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download =
-    (slide.alt || document.title.split(" · ")[0])
+    (slide.alt || document.querySelector("article h1")?.textContent || "image")
       .replace(/[\\/:*?"<>|]/g, "-")
       .slice(0, 80) + (jpeg ? ".jpg" : ".png");
   a.click();

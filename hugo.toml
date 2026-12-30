@@ -3,6 +3,7 @@ title = "wefio"
 theme = "stack"
 defaultContentLanguage = "zh-cn"
 hasCJKLanguage = true
+enableRobotsTXT = true
 ignoreFiles = ['(?i)\.(base|canvas)$']
 timeZone = "Asia/Shanghai"
 [[cascade]]

@@ -41,6 +41,10 @@ jobs:
           test -s public/index.html
           test -s public/nmg/index.bin
           grep -Fq "$SITE_URL/" public/index.html
+      - name: Check generated pages, internal links, sitemap, RSS and search
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+        run: python3 tools/check-site.py "$SITE_URL"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public

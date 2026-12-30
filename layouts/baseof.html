@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ if not .IsHome }}{{ .Title }} · {{ end }}{{ site.Title }}</title>
 <meta name="description" content="{{ .Description | default site.Params.subtitle }}">
+{{ if not (partial "indexable.html" .) }}<meta name="robots" content="noindex,follow">{{ end }}
 <link rel="canonical" href="{{ .Permalink }}">
 <link rel="alternate" type="application/rss+xml" href="{{ "index.xml" | relURL }}">
 {{ $reader := and .IsPage (ne .Section "pages") (ne .Layout "timeline") }}
@@ -20,17 +21,16 @@ try {
 </script>
 {{ end }}
 <link rel="stylesheet" href="{{ "css/blog.css" | relURL }}?v=reads3">
-<script defer src="{{ "js/site.js" | relURL }}?v=reads3"></script>
+<script defer src="{{ "js/site.js" | relURL }}?v=tabs1"></script>
 {{ if and .IsPage (in .Content "<blog-experiment") }}
 <script type="module" src="{{ "lab/experiments.js" | relURL }}"></script>
 {{ end }}
 {{ if and .IsPage (in .Content "class=\"diagram\"") }}
-<script defer src="{{ "vendor/mermaid/mermaid.min.js" | relURL }}"></script>
-<script defer src="{{ "js/diagrams.js" | relURL }}"></script>
+<script defer src="{{ "js/diagrams.js" | relURL }}?v=lazy1" data-mermaid="{{ "vendor/mermaid/mermaid.min.js" | relURL }}"></script>
 {{ end }}
 {{ if and .IsPage (in .Content "class=\"post-image\"") }}
 <link rel="stylesheet" href="{{ "photoswipe/photoswipe.css" | relURL }}">
-<script type="module" src="{{ "js/images.js" | relURL }}"></script>
+<script type="module" src="{{ "js/images.js" | relURL }}?v=tabs1"></script>
 {{ end }}
 {{ if or .IsHome (and .IsPage (eq .Section "posts")) }}
 <style>@view-transition { navigation: auto; }</style>
@@ -122,5 +122,26 @@ addEventListener("click", event => {
   {{ with site.Params.analyticsToken }}
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"{{ . }}"}'></script>
   {{ end }}
+{{ end }}
+{{ if or hugo.IsServer (and hugo.IsProduction (eq (urls.Parse site.BaseURL).Host "wefio.github.io")) }}
+{{ if .IsHome }}
+<link rel="stylesheet" href="{{ (resources.Get "flight.css").RelPermalink }}">
+<script type="module" src="{{ (resources.Get "flight.js").RelPermalink }}"></script>
+{{ end }}
+<style>
+  /* Keep the widget clear of the theme button and mobile navigation. */
+  body #waifu { left: auto; right: 28px; zoom: .72; }
+  @media (max-height: 780px) { body #waifu { zoom: .56; } }
+  @media (max-width: 1100px), (max-height: 600px) {
+    body #waifu, body #waifu-toggle { display: none; }
+  }
+</style>
+<script>
+  if (matchMedia("(min-width: 1101px) and (min-height: 601px)").matches) {
+    const widget = document.createElement("script");
+    widget.src = "https://fastly.jsdelivr.net/npm/live2d-widgets@1.0.1/dist/autoload.js";
+    document.body.append(widget);
+  }
+</script>
 {{ end }}
 </body></html>
