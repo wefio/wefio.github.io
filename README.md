@@ -26,7 +26,7 @@ npm run dev
 桌面版在项目根目录运行 `npm run obsidian`，将 `content` 文件夹作为单独的库打开，在第三方插件里启用「wefio 博客」。只在信任该仓库时启用，插件会在本机运行 Node 和 Git。源码位于 `tools/obsidian/`，更新后重新运行安装命令并重载插件。安装器只在库没有 app.json 时初始化相对路径、标准 Markdown 链接和附件目录 `./images`。
 
 1. 点击「新建文章」，输入标题，可填固定的英文网址目录。编辑旧文直接打开对应目录下的 `index.md`，改标题无需改目录。
-2. 插入图片时使用文章目录下的相对路径。贴图后检查图片是否位于本篇的 images 目录。Hugo 负责生成响应式图片，Git 中保留原图。
+2. 将 PNG 或 JPG 粘贴或拖入文章，插件会将处理后的文件放到本篇的 `images` 目录，并插入相对链接。图注写在路径后面的双引号里。
 3. 点击「预览」打开本机 Hugo 页面。预览服务没运行时插件会尝试启动它。
 4. 点击「发布 / 更新」。未配置 origin 时仅做本地演练。也可以随时用命令面板的「wefio 博客：发布演练」或 `npm run check-post -- posts/my-note/index.md`，演练不修改原稿。
 5. 正式推送要求本地和 origin 的 main 已初始化并同步，暂存区为空。检查确认框内的文件后再推送。插件会在临时目录按正式文章构建并检查页面和 NMG 索引，成功后才修改 draft、提交并推送。本篇目录内所有改动的 PNG、JPEG、WebP、GIF 和 AVIF 都会一起提交，包括未引用图片。其他类型的附件需要单独处理。请勿在文章目录存放私人文件。
@@ -35,13 +35,25 @@ npm run dev
 
 `npm test` 使用临时仓库和本地裸仓库验证发布流程，不连接真实远端。
 
+## 文章配图
+
+图片单独成段，前后各空一行。方括号里写替代文字，双引号里的说明显示在图片下方，也可以省略。
+
+```markdown
+![文件夹预览面板](images/example.png.webp "选中一个文件夹，右侧就会显示它占用的空间。")
+```
+
+博客库插件在粘贴或拖入静态 PNG、JPEG 时调用 Sharp，按比例限制在 2560 × 8192 以内。PNG 会比较无损和有损 WebP，JPEG 用质量 90 的 WebP。转换后更小时只存一份 WebP，否则保留原文件。文件名末尾的 `.png.webp` 或 `.jpg.webp` 用来记住优先下载格式。请自行保留需要归档的原件。手动复制到目录的图片和已有附件不改写，Hugo 为文章内的本地 PNG、JPEG 生成 WebP 展示图。
+
+点击独立配图可放大，左右切图，按 Esc 退出。最左侧的下载箭头直接保存当前大图（通常是 WebP），不重新编码。旁边的 PNG 和 JPG 按钮在读者浏览器里转换当前大图。透明区域导出 JPG 时会铺白底。转换无法还原压缩丢失的细节。右键另存仍会保存网页使用的格式。外链图片不提供转换下载。
+
 ## 构建
 
 `npm run build` 生成 public 站点，排除草稿和未来文章。正式发布时传入实际网址，如 `npm run build -- --baseURL https://wefio.github.io/`。
 
 站点模板覆盖 Stack 布局，复用主题的 Markdown 渲染钩子与图片处理。NMG 词法搜索使用 5f726458 版本的分词与扩展模块快照，分别在 tools/vendor 和 static/nmg 中。构建器从 Hugo 输出的 index.json 生成单文件压缩倒排表。Web Worker 在搜索时按需加载，搜索范围为 posts 正文、标题、摘要、分类及标签。直接运行 Hugo 不会更新搜索索引，请使用 npm 脚本。
 
-图标许可见 static/lucide-license.txt，NMG 许可见 static/nmg/LICENSE.txt。
+图标许可见 static/lucide-license.txt，NMG 许可见 static/nmg/LICENSE.txt。查看器使用本地托管的 PhotoSwipe 5.4.4，许可见 static/photoswipe/LICENSE。
 
 
 

@@ -5,6 +5,11 @@ defaultContentLanguage = "zh-cn"
 hasCJKLanguage = true
 ignoreFiles = ['(?i)\.(base|canvas)$']
 timeZone = "Asia/Shanghai"
+[[cascade]]
+  [cascade.target]
+    path = "/posts/**"
+  [cascade.build]
+    publishResources = false
 [params]
   subtitle = "技术、实验与生活随笔"
   mainSections = ["posts"]
@@ -12,7 +17,9 @@ timeZone = "Asia/Shanghai"
     headingAnchor = false
   [params.imageProcessing.content]
     enabled = true
-    widths = [480,960,1920]
+    widths = [480,800,1280,1600]
+[markup.goldmark.parser]
+  wrapStandAloneImageWithinParagraph = false
 [outputs]
   home = ["HTML", "RSS", "JSON"]
 [taxonomies]

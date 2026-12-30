@@ -1,0 +1,56 @@
+{{- $url := urls.Parse .Destination -}}
+{{- $src := .Destination -}}
+{{- $largeSrc := $src -}}
+{{- $download := "" -}}
+{{- $width := 0 -}}
+{{- $height := 0 -}}
+{{- $variants := slice -}}
+{{- if and (not $url.IsAbs) (not $url.Host) (not (hasPrefix $url.Path "/")) -}}
+  {{- with .Page.Resources.Get $url.Path -}}
+    {{- if in (slice "image/jpeg" "image/png" "image/webp" "image/avif") .MediaType.Type -}}
+      {{- $download = cond (or (eq .MediaType.Type "image/jpeg") (hasSuffix .Name ".jpg.webp")) "jpg" "png" -}}
+    {{- end -}}
+    {{- if reflect.IsImageResourceWithMeta . -}}
+      {{- $width = .Width -}}
+      {{- $height = .Height -}}
+    {{- end -}}
+    {{- $config := site.Params.imageProcessing.content -}}
+    {{- $optimized := or (hasSuffix .Name ".jpg.webp") (hasSuffix .Name ".png.webp") -}}
+    {{- if and $config.enabled (or $optimized (in (slice "image/jpeg" "image/png") .MediaType.Type)) -}}
+      {{- $image := . -}}
+      {{- $large := $image -}}
+      {{- if not $optimized -}}
+        {{- $large = $image.Resize (printf "%dx webp q86" (math.Min 2560 $width | int)) -}}
+      {{- end -}}
+      {{- $largeSrc = $large.RelPermalink -}}
+      {{- $width = $large.Width -}}
+      {{- $height = $large.Height -}}
+      {{- range $config.widths -}}
+        {{- $w := math.Min . $width | int -}}
+        {{- $small := $large -}}
+        {{- if lt $w $width -}}
+          {{- $small = $image.Resize (printf "%dx webp q86" $w) -}}
+        {{- end -}}
+        {{- $src = $small.RelPermalink -}}
+        {{- $variants = $variants | append (printf "%s %dw" $src $w) -}}
+        {{- if eq $w $width }}{{ break }}{{ end -}}
+      {{- end -}}
+    {{- else -}}
+      {{- $largeSrc = .RelPermalink -}}
+      {{- $src = $largeSrc -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if .IsBlock -}}
+<figure class="post-image">
+  <a href="{{ $largeSrc }}" {{ with $download }}data-download="{{ . }}"{{ end }} aria-label="放大查看{{ with .PlainText }} {{ . }}{{ end }}">
+{{- end -}}
+<img src="{{ $src }}" alt="{{ .PlainText }}" loading="lazy" decoding="async"
+  {{ if $width }}width="{{ $width }}" height="{{ $height }}"{{ end }}
+  {{ if $variants }}srcset="{{ delimit $variants ", " }}" sizes="(max-width: 820px) 94vw, 758px"{{ end }}
+  {{ if and .Title (not .IsBlock) }}title="{{ .Title }}"{{ end }}>
+{{- if .IsBlock -}}
+  </a>
+  {{ with .Title }}<figcaption>{{ . }}</figcaption>{{ end }}
+</figure>
+{{- end -}}

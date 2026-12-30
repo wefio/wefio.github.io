@@ -4,8 +4,35 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import sharp from "sharp";
 
-test("blog release in an isolated repository", (t) => {
+test("new screenshots retain transparency and small files never grow", async () => {
+  const input = await sharp({
+    create: {
+      width: 640,
+      height: 360,
+      channels: 4,
+      background: { r: 12, g: 65, b: 120, alpha: 0.5 },
+    },
+  })
+    .png()
+    .toBuffer();
+  const compact = (bytes) =>
+    execFileSync(process.execPath, ["tools/compact-image.mjs"], {
+      input: bytes,
+    });
+  const output = compact(input);
+  assert.equal((await sharp(output).metadata()).format, "webp");
+  assert.ok(output.length < input.length);
+  assert.deepEqual(
+    await sharp(output).raw().toBuffer(),
+    await sharp(input).raw().toBuffer(),
+  );
+  const tiny = await sharp(input).resize(1, 1).jpeg().toBuffer();
+  assert.ok(compact(tiny).length <= tiny.length);
+});
+
+test("blog release in an isolated repository", async (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "blog release "));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const cwd = path.join(root, "work"),
@@ -120,10 +147,46 @@ test("blog release in an isolated repository", (t) => {
   fs.writeFileSync(
     path.join(path.dirname(local), "测试 1.png"),
     Buffer.from(
-      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l9sAAAAASUVORK5CYII=",
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
       "base64",
     ),
   );
+  const picture = "测试%201.png";
+  const optimized = path.join(path.dirname(local), "photo.jpg.webp");
+  await sharp(path.join(path.dirname(local), "测试 1.png"))
+    .webp()
+    .toFile(optimized);
+  fs.writeFileSync(
+    local,
+    draft.replace("draft: true", "draft: false") +
+      "\n![界面](" +
+      picture +
+      ' "窗口右侧的预览")\n\n![](photo.jpg.webp)\n\n行内 ![图标](' +
+      picture +
+      ")\n",
+  );
+  exec(process.execPath, path.resolve("tools/site.mjs"), "build");
+  const page = fs.readFileSync(
+    path.join(cwd, "public/posts/test-note/index.html"),
+    "utf8",
+  );
+  assert.equal(page.match(/<figure\b/g)?.length, 2);
+  assert.equal(page.match(/<figcaption>/g)?.length, 1);
+  assert.match(page, /<figcaption>窗口右侧的预览<\/figcaption>/);
+  assert.match(page, /<a href=[^>]+\.webp[^>]*aria-label/);
+  assert.match(page, /srcset=[^>]*\.webp/);
+  assert.match(page, /js\/images\.js/);
+  assert.match(page, /data-download=["']?png/);
+  assert.match(page, /photo\.jpg\.webp["']? data-download=["']?jpg/);
+  assert.deepEqual(
+    fs.readFileSync(path.join(cwd, "public/posts/test-note/photo.jpg.webp")),
+    fs.readFileSync(optimized),
+  );
+  assert.equal(
+    fs.existsSync(path.join(cwd, "public/posts/test-note/测试 1.png")),
+    false,
+  );
+  fs.writeFileSync(local, draft);
   const exclude = path.join(cwd, ".git/info/exclude");
   const original = fs.readFileSync(exclude, "utf8");
   fs.appendFileSync(exclude, "\n/" + post + "\n");

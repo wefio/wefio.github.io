@@ -1,6 +1,11 @@
 <a class="{{ if .Params.pinned }}featured{{ else }}story{{ end }}" href="{{ .RelPermalink }}">
 {{ if eq .Params.cover "waves" }}<div class="art"><canvas width="1360" height="800" aria-hidden="true"></canvas></div>
-{{ else }}{{ with .Params.cover }}{{ with $.Resources.GetMatch . }}<img class="cover" src="{{ .RelPermalink }}" alt="">{{ end }}{{ end }}{{ end }}
+{{ else }}{{ with .Params.cover }}{{ with $.Resources.GetMatch . }}
+{{ $cover := . }}
+{{ if in (slice "image/jpeg" "image/png") .MediaType.Type }}
+  {{ $cover = .Resize (printf "%dx webp q86" (math.Min 1600 .Width | int)) }}
+{{ end }}
+<img class="cover" src="{{ $cover.RelPermalink }}" alt="">{{ end }}{{ end }}{{ end }}
 <div {{ if .Params.pinned }}class="pad"{{ end }}>
 <div class="meta">{{ if .Params.pinned }}<b>{{ partial "glyph" "pin" }}置顶</b><i></i>{{ end }}
 {{ range first 1 (.GetTerms "categories") }}<b {{ if eq .Title "随笔" }}class="note"{{ end }}>{{ .Title }}</b><i></i>{{ end }}{{ .Date.Format "2006 年 1 月 2 日" }}</div>

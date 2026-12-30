@@ -33,6 +33,38 @@ module.exports = class Blog extends Plugin {
       refresh();
     });
     this.register(() => clearTimeout(this.sampleTimer));
+    for (const name of ["editor-paste", "editor-drop"]) {
+      this.registerEvent(
+        this.app.workspace.on(name, (event, editor, view) => {
+          const transfer = event.clipboardData || event.dataTransfer;
+          const note = view.file;
+          if (
+            event.defaultPrevented ||
+            !/^posts\/[^/]+\/index\.md$/.test(note?.path) ||
+            !transfer?.files.length ||
+            transfer.getData("text/plain")
+          )
+            return;
+          const files = Array.from(transfer.files);
+          if (!files.every((f) => /^(image\/jpeg|image\/png)$/.test(f.type)))
+            return;
+          let pos = editor.getCursor();
+          if (event.type === "drop") {
+            const point = { x: event.clientX, y: event.clientY };
+            const offset = editor.cm?.posAtCoords?.(point);
+            pos =
+              offset == null
+                ? editor.posAtCoords?.(point)
+                : editor.offsetToPos(offset);
+          }
+          if (!pos) return;
+          event.preventDefault();
+          this.insertImages(files, editor, view, note, pos).catch(
+            (e) => new Notice(e.message),
+          );
+        }),
+      );
+    }
     this.busy = false;
     for (const [id, icon, name, handler] of [
       ["new", "file-plus", "新建文章", this.create],
@@ -46,6 +78,49 @@ module.exports = class Blog extends Plugin {
       if (icon) this.addRibbonIcon(icon, "博客 · " + name, callback);
       this.addCommand({ id, name, callback });
     }
+  }
+  async insertImages(files, editor, view, note, pos) {
+    const vault = this.app.vault;
+    const dir = note.parent.path + "/images";
+    if (!(await vault.adapter.exists(dir))) await vault.createFolder(dir);
+    const links = [];
+    for (const file of files) {
+      const input = Buffer.from(await file.arrayBuffer());
+      const data = await new Promise((resolve) => {
+        const child = execFile(
+          "node",
+          ["tools/compact-image.mjs"],
+          {
+            cwd: this.root,
+            windowsHide: true,
+            encoding: "buffer",
+            maxBuffer: input.length + 1024,
+          },
+          (error, output) => {
+            if (error || !output.length) {
+              new Notice("压缩失败，已保留原图");
+              resolve(input);
+            } else resolve(output);
+          },
+        );
+        child.stdin.on("error", () => {}); // Process failure is handled above.
+        child.stdin.end(input);
+      });
+      const ext = {
+        "image/jpeg": "jpg",
+        "image/png": "png",
+      }[file.type];
+      const webp = data.toString("ascii", 8, 12) === "WEBP";
+      const name = crypto.randomUUID() + "." + ext + (webp ? ".webp" : "");
+      await vault.createBinary(
+        dir + "/" + name,
+        data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength),
+      );
+      links.push("![](images/" + name + ")");
+    }
+    if (view.file !== note)
+      throw Error("图片已保存到 " + dir + "，文章已切换，请手动插入");
+    editor.replaceRange(links.join("\n\n"), pos);
   }
   async run(handler) {
     if (this.busy) return new Notice("正在处理上一个操作");

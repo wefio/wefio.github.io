@@ -170,6 +170,7 @@ field.addEventListener("keydown", (e) => {
     results.querySelector("a")?.click();
 });
 document.addEventListener("keydown", (e) => {
+  if (document.querySelector(".pswp")) return;
   if (e.key === "Escape") {
     closeNav();
     results.hidden = true;

@@ -1274,6 +1274,70 @@ kbd {
   height: auto;
   border-radius: 10px;
 }
+.body .post-image {
+  margin: 1.6em 0;
+  text-align: center;
+}
+.body .post-image > a {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: auto;
+  cursor: zoom-in;
+  border-radius: 10px;
+}
+.post-image img {
+  display: block;
+}
+.post-image figcaption,
+.pswp__caption {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.65;
+  text-align: center;
+}
+.post-image figcaption {
+  color: var(--mut);
+  margin: 10px auto 0;
+  max-width: 52ch;
+}
+.pswp__download:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: white;
+}
+.pswp__download a {
+  order: -2;
+  padding: 10px;
+  border-radius: 8px;
+}
+.pswp__download a::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background: center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4'/%3E%3C/svg%3E");
+}
+.pswp__download button {
+  font: 600 13px/1 "Segoe UI", sans-serif;
+  padding: 12px 9px;
+  color: white;
+  border-radius: 8px;
+}
+.pswp__download :is(a, button):hover,
+.pswp__download :is(a, button):focus-visible {
+  background: #ffffff26;
+}
+.pswp__caption {
+  position: absolute;
+  inset: auto 0 12px;
+  padding: 0 16px;
+  max-height: 3.3em;
+  overflow-y: auto;
+  color: #f4f7fc;
+  pointer-events: auto;
+  background: #0009;
+}
 .body pre code {
   background: none;
   color: inherit;

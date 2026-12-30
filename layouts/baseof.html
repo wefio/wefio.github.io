@@ -20,6 +20,10 @@ try {
 </script>
 {{ end }}
 <link rel="stylesheet" href="{{ "css/blog.css" | relURL }}">
+{{ if and .IsPage (in .Content "class=\"post-image\"") }}
+<link rel="stylesheet" href="{{ "photoswipe/photoswipe.css" | relURL }}">
+<script type="module" src="{{ "js/images.js" | relURL }}"></script>
+{{ end }}
 {{ if or .IsHome (and .IsPage (eq .Section "posts")) }}
 <style>@view-transition { navigation: auto; }</style>
 <script>

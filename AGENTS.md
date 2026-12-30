@@ -15,6 +15,7 @@
 - 新文章用 `npx hugo new content posts/my-note/index.md` 创建。保留默认草稿状态，图片放在文章目录内并使用相对路径。修改旧文章时保持目录名和永久链接稳定。
 - 分类和标签取自文章头部的 `categories` 和 `tags`。左侧菜单参照 `content/pages/about.md` 的 `menus.main`，用 `weight` 排序，用 `params.icon` 选择图标。避免在模板中重复维护这些列表。
 - `content/projects/` 只展示作者选定的项目和信息。不要自动导入 GitHub 仓库。
+- Obsidian 新插入的图片由 `tools/compact-image.mjs` 压缩，保留已有附件和 Markdown 链接。独立图片的 Markdown 标题作为图注。改动图片流程时检查透明度、中文路径、WebP 大图、PNG/JPG 下载和移动端布局。
 
 ## 前台与搜索
 
