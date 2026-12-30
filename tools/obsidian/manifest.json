@@ -1,0 +1,9 @@
+{
+  "id": "wefio-blog",
+  "name": "wefio 博客",
+  "version": "1.0.0",
+  "minAppVersion": "1.6.0",
+  "description": "新建、预览和发布 Hugo 文章，查看 Git 历史。",
+  "author": "wefio",
+  "isDesktopOnly": true
+}

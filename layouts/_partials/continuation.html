@@ -1,0 +1,18 @@
+<div class="endtags chips">{{ range .GetTerms "tags" }}<a class="chip" href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}</div>
+<div class="adjacent">
+{{ with .PrevInSection }}<a class="older" href="{{ .RelPermalink }}"><span>{{ partial "glyph" "arrow-left" }}上一篇</span>{{ .Title }}</a>{{ end }}
+{{ with .NextInSection }}<a class="newer" href="{{ .RelPermalink }}"><span>下一篇{{ partial "glyph" "arrow-right" }}</span>{{ .Title }}</a>{{ end }}
+</div>
+{{ $posts := where site.RegularPages "Section" "posts" }}
+{{ $related := slice }}
+{{ range .Params.related_posts }}{{ with site.GetPage . }}{{ $related = $related | append . }}{{ end }}{{ end }}
+{{ range $posts.Related . }}{{ $related = $related | append . }}{{ end }}
+{{ $skip := slice .RelPermalink }}
+{{ with .PrevInSection }}{{ $skip = $skip | append .RelPermalink }}{{ end }}
+{{ with .NextInSection }}{{ $skip = $skip | append .RelPermalink }}{{ end }}
+{{ $seen := slice }}
+{{ range $related }}{{ if and (not (in $skip .RelPermalink)) (not (in $seen .RelPermalink)) (lt (len $seen) 3) }}
+{{ if not $seen }}<section class="related"><h2>推荐阅读</h2>{{ end }}
+<a href="{{ .RelPermalink }}">{{ .Title }}{{ partial "glyph" "arrow-up-right" }}</a>
+{{ $seen = $seen | append .RelPermalink }}{{ end }}{{ end }}
+{{ if $seen }}</section>{{ end }}

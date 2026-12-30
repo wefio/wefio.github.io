@@ -1,0 +1,21 @@
+{{ define "main" }}
+{{ $toc := and (eq .Section "posts") (gt (len .Fragments.Identifiers) 1) }}
+<div class="read {{ if not $toc }}short{{ end }}">
+<article>
+<div class="reader">
+<button class="optional" id="side" aria-label="展开导航">{{ partial "glyph" "menu" }}</button>
+<a href="{{ site.Home.RelPermalink }}">{{ partial "glyph" "arrow-left" }}返回首页</a>
+<button class="optional" id="find" aria-label="搜索">{{ partial "glyph" "search" }}</button>
+<button id="switch" aria-label="切换主题">{{ partial "glyph" "moon" }}{{ partial "glyph" "sun" }}</button>
+<button id="less" aria-label="缩小字号">A−</button><button id="more" aria-label="放大字号">A+</button>
+<button id="focus" aria-label="切换专注阅读">{{ partial "glyph" "maximize-2" }}{{ partial "glyph" "minimize-2" }}<span>专注阅读</span></button>
+</div>
+{{ if eq .Section "posts" }}
+<div class="meta">{{ range .GetTerms "categories" }}<a href="{{ .RelPermalink }}"><b>{{ .Title }}</b></a><i></i>{{ end }}{{ .Date.Format "2006 年 1 月 2 日" }}<i></i>阅读约 {{ .ReadingTime }} 分钟{{ if .Draft }} · 草稿{{ end }}</div>
+{{ end }}
+<h1>{{ .Title }}</h1><div class="body">{{ .Content }}</div>
+{{ if eq .Section "posts" }}{{ partial "continuation" . }}{{ end }}
+</article>
+{{ if $toc }}<aside><strong class="flex">{{ partial "glyph" "list" }}文章目录</strong>{{ .TableOfContents }}</aside>{{ end }}
+</div>{{ end }}
+

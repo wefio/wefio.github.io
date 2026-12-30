@@ -1,0 +1,10 @@
+{{ define "main" }}
+{{ $posts := (where site.RegularPages "Section" "posts").ByDate.Reverse }}
+{{ if not $posts }}
+<section class="single"><h1>{{ site.Title }} 的博客</h1>
+{{ with site.GetPage "/pages/about" }}<div class="body">{{ .Content }}</div>{{ end }}
+<p>文章发布后会出现在这里。</p></section>
+{{ end }}
+{{ range where $posts "Params.pinned" true }}{{ partial "card" . }}{{ end }}
+{{ range $posts }}{{ if not .Params.pinned }}{{ partial "card" . }}{{ end }}{{ end }}
+{{ end }}

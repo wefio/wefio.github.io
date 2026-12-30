@@ -1,0 +1,13 @@
+<header>
+<button id="drawerClose" aria-label="关闭导航">{{ partial "glyph" "x" }}</button>
+<a href="{{ site.Home.RelPermalink }}" class="brand">{{ site.Title }}<span>.</span></a>
+<p class="sub">{{ site.Params.subtitle }}</p>
+<nav aria-label="主导航">
+{{ range site.Menus.main }}
+{{ if and (eq .Page.Section "projects") (not .Page.RegularPages) }}{{ continue }}{{ end }}
+<a href="{{ .URL }}" {{ if $.IsMenuCurrent "main" . }}class="on" aria-current="page"{{ end }}>{{ partial "glyph" .Params.icon }}{{ .Name }}</a>
+{{ end }}
+</nav>
+<button id="theme" aria-label="切换主题">{{ partial "glyph" "moon" }}{{ partial "glyph" "sun" }}<span>深色模式</span></button>
+<button id="mobile" aria-label="展开导航">{{ partial "glyph" "menu" }}</button>
+</header>

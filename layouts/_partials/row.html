@@ -1,0 +1,1 @@
+<a class="row" href="{{ .RelPermalink }}">{{ if not .Date.IsZero }}<div class="meta">{{ .Date.Format "2006 年 1 月 2 日" }}</div>{{ end }}<h3>{{ .Title }}</h3><p>{{ .Description }}</p></a>

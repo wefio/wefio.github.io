@@ -1,0 +1,17 @@
+{
+  "name": "wefio-blog",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node --test tools/publish.test.mjs",
+    "dev": "node tools/site.mjs dev",
+    "build": "node tools/site.mjs build",
+    "obsidian": "node tools/obsidian/install.mjs",
+    "check-post": "node tools/publish.mjs"
+  },
+  "devDependencies": {
+    "hugo-bin": "0.171.2",
+    "prettier": "3.6.2",
+    "yaml": "2.9.1"
+  }
+}

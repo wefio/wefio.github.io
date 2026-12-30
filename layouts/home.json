@@ -1,0 +1,6 @@
+{{- $docs := slice -}}
+{{- range where site.RegularPages "Section" "posts" -}}
+{{- $terms := delimit (union (.Params.tags | default slice) (.Params.categories | default slice)) " " -}}
+{{- $docs = $docs | append (dict "title" .Title "content" (printf "%s %s %s" $terms .Description .Plain) "permalink" .RelPermalink) -}}
+{{- end -}}
+{{- $docs | jsonify -}}

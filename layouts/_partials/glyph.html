@@ -1,0 +1,2 @@
+{{- $name := . | default "book-open" -}}
+{{- with resources.Get (printf "icons/%s.svg" $name) -}}{{ .Content | safeHTML }}{{- else -}}{{ (resources.Get "icons/book-open.svg").Content | safeHTML }}{{- end -}}

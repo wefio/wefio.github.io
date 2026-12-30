@@ -1,0 +1,1 @@
+{{ define "main" }}<section class="single"><h1>归档</h1>{{ range (where site.RegularPages "Section" "posts").GroupByDate "2006" }}<h2 id="y{{ .Key }}">{{ .Key }}</h2>{{ range .Pages }}{{ partial "row" . }}{{ end }}{{ else }}<p>暂无已发布的文章。</p>{{ end }}</section>{{ end }}

@@ -1,0 +1,34 @@
+baseURL = "http://127.0.0.1:1313/"
+title = "wefio"
+theme = "stack"
+defaultContentLanguage = "zh-cn"
+hasCJKLanguage = true
+timeZone = "Asia/Shanghai"
+[params]
+  subtitle = "技术、实验与生活随笔"
+  mainSections = ["posts"]
+  [params.article]
+    headingAnchor = false
+  [params.imageProcessing.content]
+    enabled = true
+    widths = [480,960,1920]
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
+[taxonomies]
+  category = "categories"
+  tag = "tags"
+[markup.tableOfContents]
+  startLevel = 2
+  endLevel = 3
+[markup.highlight]
+  style = "github-dark"
+[related]
+  includeNewer = true
+  threshold = 30
+  [[related.indices]]
+    name = "tags"
+    weight = 100
+  [[related.indices]]
+    name = "categories"
+    weight = 40
+

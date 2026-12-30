@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ if not .IsHome }}{{ .Title }} · {{ end }}{{ site.Title }}</title>
+<meta name="description" content="{{ .Description | default site.Params.subtitle }}">
+<link rel="canonical" href="{{ .Permalink }}">
+<link rel="alternate" type="application/rss+xml" href="{{ "index.xml" | relURL }}">
+<link rel="stylesheet" href="{{ "css/blog.css" | relURL }}">
+<script defer src="{{ "js/site.js" | relURL }}"></script>
+</head>
+<body data-worker="{{ "nmg/worker.js" | relURL }}">
+<script>if(localStorage.getItem('theme')==='dark')document.body.classList.add('dark')</script>
+<div id="progress"></div>
+<div id="shell">
+{{ partial "navigation.html" . }}
+<div id="veil"></div>
+<main>
+{{ if not (and .IsPage (ne .Layout "timeline")) }}{{ partial "searchbar.html" . }}{{ end }}
+{{ block "main" . }}{{ end }}
+{{ if not (and .IsPage (ne .Layout "timeline")) }}<footer>{{ site.Title }}　 /　<a href="{{ "index.xml" | relURL }}">RSS</a>{{ if hugo.IsServer }}　·　本地预览{{ end }}</footer>{{ end }}
+</main>
+{{ if not (and .IsPage (ne .Layout "timeline")) }}{{ partial "widgets.html" . }}{{ end }}
+</div>
+{{ if (and .IsPage (ne .Layout "timeline")) }}
+<dialog><div class="flex" style="display:flex;margin-bottom:18px"><input type="search" aria-label="搜索文章" placeholder="搜索文章、标签和关键词…"><button id="closebtn" aria-label="关闭">{{ partial "glyph" "x" }}</button></div><div class="results" aria-live="polite"></div></dialog>
+{{ end }}
+</body></html>
