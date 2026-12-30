@@ -748,6 +748,13 @@ article {
 .meta {
   flex-wrap: wrap;
 }
+.post-reads {
+  display: inline-flex;
+  align-items: center;
+  min-width: 10em;
+  font-variant-numeric: tabular-nums;
+}
+.post-reads,
 .stats-trigger {
   gap: 5px;
   white-space: nowrap;

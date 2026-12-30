@@ -10,7 +10,7 @@ if (stats) {
   };
   const reads = (pages, path) =>
     "近 7 天 " + number(pages[decodeURI(path)]) + " 次浏览";
-  stats.onclick = async () => {
+  const loadStats = async () => {
     if (panel && !panel.hidden) {
       panel.hidden = true;
       stats.setAttribute("aria-expanded", "false");
@@ -18,8 +18,10 @@ if (stats) {
       label.textContent = "查看统计";
       return;
     }
-    stats.disabled = true;
-    label.textContent = "查询中…";
+    if (panel) {
+      stats.disabled = true;
+      label.textContent = "查询中…";
+    }
     try {
       const response = await fetch(stats.dataset.stats, {
         signal: AbortSignal.timeout(10000),
@@ -44,11 +46,13 @@ if (stats) {
         label.textContent = reads(pages, stats.dataset.post);
       }
     } catch {
-      label.textContent = "统计暂不可用，重试";
+      label.textContent = panel ? "统计暂不可用，重试" : "浏览量暂不可用";
     } finally {
-      stats.disabled = false;
+      if (panel) stats.disabled = false;
     }
   };
+  if (panel) stats.onclick = loadStats;
+  else loadStats();
 }
 const codeTools = document.querySelector("#code-tools");
 if (codeTools && navigator.clipboard) {
