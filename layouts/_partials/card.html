@@ -8,6 +8,7 @@
 <img class="cover" src="{{ $cover.RelPermalink }}" alt="">{{ end }}{{ end }}{{ end }}
 <div {{ if .Params.pinned }}class="pad"{{ end }}>
 <div class="meta">{{ if .Params.pinned }}<b>{{ partial "glyph" "pin" }}置顶</b><i></i>{{ end }}
-{{ range first 1 (.GetTerms "categories") }}<b {{ if eq .Title "随笔" }}class="note"{{ end }}>{{ .Title }}</b><i></i>{{ end }}{{ .Date.Format "2006 年 1 月 2 日" }}</div>
+{{ range first 1 (.GetTerms "categories") }}<b {{ if eq .Title "随笔" }}class="note"{{ end }}>{{ .Title }}</b><i></i>{{ end }}{{ .Date.Format "2006 年 1 月 2 日" }}
+{{ if not .Draft }}<span hidden data-views="{{ .RelPermalink }}"></span>{{ end }}</div>
 <h2>{{ .Title }}</h2><p>{{ .Description | default (.Summary | plainify | truncate 95) }}</p></div></a>
 

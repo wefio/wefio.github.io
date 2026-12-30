@@ -1,0 +1,8 @@
+{
+  "name": "wefio-blog-stats",
+  "main": "stats.mjs",
+  "keep_vars": true,
+  "compatibility_date": "2026-01-15",
+  "workers_dev": true,
+  "preview_urls": false
+}

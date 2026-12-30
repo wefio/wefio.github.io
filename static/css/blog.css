@@ -745,6 +745,30 @@ article {
 .meta .note {
   color: #198277;
 }
+.meta {
+  flex-wrap: wrap;
+}
+.stats-trigger {
+  gap: 5px;
+  white-space: nowrap;
+}
+.stats-trigger:hover span {
+  color: var(--blue);
+}
+#site-counts {
+  margin: 12px 0 0;
+  color: var(--mut);
+  font-size: 14px;
+}
+#site-counts div {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 8px;
+}
+#site-counts dd {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
 .dark .note {
   color: #60ccbc;
 }

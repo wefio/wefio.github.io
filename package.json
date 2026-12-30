@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "scripts": {
     "samples": "node tools/samples.mjs",
-    "test": "node --test tools/publish.test.mjs",
+    "test": "node --test tools/publish.test.mjs worker/stats.test.mjs",
     "dev": "node tools/site.mjs dev",
     "build": "node tools/site.mjs build",
     "obsidian": "node tools/obsidian/install.mjs",

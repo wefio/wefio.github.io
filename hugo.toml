@@ -13,6 +13,7 @@ timeZone = "Asia/Shanghai"
 [params]
   subtitle = "技术、实验与生活随笔"
   mainSections = ["posts"]
+  statsUrl = "https://wefio-blog-stats.little-website.workers.dev/stats"
   analyticsToken = "9175147f09ad45178dd20426f0b2407c"
   [params.giscus]
     enabled = true

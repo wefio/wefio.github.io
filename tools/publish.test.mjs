@@ -170,7 +170,7 @@ test("blog release in an isolated repository", async (t) => {
     path.join(cwd, "public/posts/test-note/index.html"),
     "utf8",
   );
-  assert.doesNotMatch(page, /class=giscus|data-cf-beacon/);
+  assert.doesNotMatch(page, /class=giscus|data-cf-beacon|data-stats=/);
   const closed = path.join(cwd, "content/posts/no-comments");
   fs.mkdirSync(closed);
   fs.writeFileSync(
@@ -218,6 +218,8 @@ test("blog release in an isolated repository", async (t) => {
     fs.existsSync(path.join(cwd, "public/vendor/mermaid/mermaid.min.js")),
   );
   assert.doesNotMatch(html("."), /class=giscus/);
+  assert.match(html("."), /data-stats=https:\/\/wefio-blog-stats\.[^ >]+\/stats/);
+  assert.match(html("posts/test-note"), /data-post=\/posts\/test-note\//);
   for (const dir of [".", "posts/test-note", "posts/no-comments"])
     assert.ok(html(dir).includes(`data-cf-beacon='{"token":"${token}"}'`));
   assert.equal(page.match(/<figure\b/g)?.length, 2);
