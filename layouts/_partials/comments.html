@@ -1,0 +1,14 @@
+{{ with site.Params.giscus }}
+<section class="comments" aria-labelledby="comments-title">
+  <div class="comments-head">
+    <h2 id="comments-title">评论</h2>
+    <a href="https://github.com/{{ .repo }}/discussions" target="_blank" rel="noopener noreferrer">GitHub Discussions {{ partial "glyph" "arrow-up-right" }}</a>
+  </div>
+  {{ if and .enabled (not hugo.IsServer) hugo.IsProduction (eq (urls.Parse site.BaseURL).Host "wefio.github.io") }}
+  <div class="giscus" data-repo="{{ .repo }}" data-repo-id="{{ .repoId }}"
+       data-category="{{ .category }}" data-category-id="{{ .categoryId }}"></div>
+  {{ else if hugo.IsServer }}
+  <p>本地预览不加载线上评论。</p>
+  {{ end }}
+</section>
+{{ end }}

@@ -111,4 +111,9 @@ addEventListener("click", event => {
 {{ if $reader }}
 <dialog><div class="flex" style="display:flex;margin-bottom:18px"><input type="search" aria-label="搜索文章" placeholder="搜索文章、标签和关键词…"><button id="closebtn" aria-label="关闭">{{ partial "glyph" "x" }}</button></div><div class="results" aria-live="polite"></div></dialog>
 {{ end }}
+{{ if and hugo.IsProduction (not hugo.IsServer) (not .Draft) (eq (urls.Parse site.BaseURL).Host "wefio.github.io") }}
+  {{ with site.Params.analyticsToken }}
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"{{ . }}"}'></script>
+  {{ end }}
+{{ end }}
 </body></html>

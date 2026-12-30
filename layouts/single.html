@@ -18,6 +18,9 @@
 {{ end }}
 <h1>{{ .Title }}</h1><div class="body">{{ .Content }}</div>
 {{ if eq .Section "posts" }}{{ partial "continuation" . }}{{ end }}
+{{ if and (eq .Section "posts") (not .Draft) (not .Params.sample) (ne .Params.comments false) }}
+  {{ partial "comments" . }}
+{{ end }}
 </article>
 {{ if $toc }}<aside id="post-toc" aria-label="文章目录"><strong class="flex">{{ partial "glyph" "list" }}文章目录<button id="toc-close" aria-label="关闭文章目录">{{ partial "glyph" "x" }}</button></strong>{{ .TableOfContents }}</aside>{{ end }}
 </div>{{ end }}

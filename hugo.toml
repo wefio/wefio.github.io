@@ -13,6 +13,13 @@ timeZone = "Asia/Shanghai"
 [params]
   subtitle = "技术、实验与生活随笔"
   mainSections = ["posts"]
+  analyticsToken = "9175147f09ad45178dd20426f0b2407c"
+  [params.giscus]
+    enabled = true
+    repo = "wefio/wefio.github.io"
+    repoId = "R_kgDOM0e5ww"
+    category = "Announcements"
+    categoryId = "DIC_kwDOM0e5w84DOvYj"
   [params.article]
     headingAnchor = false
   [params.imageProcessing.content]

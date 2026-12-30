@@ -87,6 +87,34 @@ on("#theme", () => {
   themeLabel();
 });
 on("#switch", () => $("#theme").click());
+const comments = $(".giscus");
+if (comments) {
+  const theme = () =>
+    document.body.classList.contains("dark") ? "dark" : "light";
+  const client = document.createElement("script");
+  client.src = "https://giscus.app/client.js";
+  client.async = true;
+  client.crossOrigin = "anonymous";
+  Object.assign(client.dataset, comments.dataset, {
+    mapping: "pathname",
+    strict: "1",
+    reactionsEnabled: "1",
+    inputPosition: "top",
+    lang: "zh-CN",
+    loading: "lazy",
+    theme: theme(),
+  });
+  comments.append(client);
+  new MutationObserver(() => {
+    client.dataset.theme = theme();
+    comments
+      .querySelector("iframe")
+      ?.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: theme() } } },
+        "https://giscus.app",
+      );
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+}
 function setSize(size) {
   size = Math.min(24, Math.max(15, size));
   document.body.style.setProperty("--size", size + "px");

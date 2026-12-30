@@ -57,6 +57,12 @@ npm run dev
 
 
 
+## 评论和访问统计
+
+正式文章末尾的评论使用 Giscus，按文章网址路径关联到 GitHub Discussions 的 Announcements 分类。访客可以阅读，登录 GitHub 后可评论和回应。站长在 GitHub Discussions 管理评论。单篇文章的 YAML 中可以写 `comments: false` 关闭评论。修改已发布文章的路径可能使旧讨论无法匹配。
+
+访问统计在 Cloudflare 控制台的 Web Analytics 中查看，选择 `wefio.github.io`。使用站点公开的 JS 片段标识，配置在 `hugo.toml` 的 `params.analyticsToken`，留空可停用。禁止在这里填写 Cloudflare API 密钥。评论组件和统计脚本只在正式域名构建中启用，本地开发服务器不会加载它们。
+
 ## GitHub Pages
 
 [Publish Hugo blog](https://github.com/wefio/wefio.github.io/actions/workflows/pages.yml) 在 main 推送时运行，也支持手动执行。构建任务安装依赖和主题、运行发布测试、按 Pages 地址生成站点和搜索索引。只有 public 目录会上传给部署任务。部署成功后访问 https://wefio.github.io/ 。

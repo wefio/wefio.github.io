@@ -170,6 +170,43 @@ test("blog release in an isolated repository", async (t) => {
     path.join(cwd, "public/posts/test-note/index.html"),
     "utf8",
   );
+  assert.doesNotMatch(page, /class=giscus|data-cf-beacon/);
+  const closed = path.join(cwd, "content/posts/no-comments");
+  fs.mkdirSync(closed);
+  fs.writeFileSync(
+    path.join(closed, "index.md"),
+    draft.replace("draft: true", "draft: false\ncomments: false"),
+  );
+  const token = "0".repeat(32);
+  execFileSync(
+    process.execPath,
+    [
+      path.resolve("tools/site.mjs"),
+      "build",
+      "--baseURL",
+      "https://wefio.github.io/",
+    ],
+    {
+      cwd,
+      stdio: "pipe",
+      windowsHide: true,
+      env: {
+        ...process.env,
+        HUGO_PARAMS_ANALYTICSTOKEN: token,
+        HUGO_PARAMS_GISCUS_ENABLED: "true",
+      },
+    },
+  );
+  const html = (dir) =>
+    fs.readFileSync(path.join(cwd, "public", dir, "index.html"), "utf8");
+  assert.match(
+    html("posts/test-note"),
+    /class=giscus data-repo=wefio\/wefio.github.io/,
+  );
+  assert.doesNotMatch(html("posts/no-comments"), /comments-title|class=giscus/);
+  assert.doesNotMatch(html("."), /class=giscus/);
+  for (const dir of [".", "posts/test-note", "posts/no-comments"])
+    assert.ok(html(dir).includes(`data-cf-beacon='{"token":"${token}"}'`));
   assert.equal(page.match(/<figure\b/g)?.length, 2);
   assert.equal(page.match(/<figcaption>/g)?.length, 1);
   assert.match(page, /<figcaption>窗口右侧的预览<\/figcaption>/);
