@@ -1,6 +1,6 @@
 ---
 title: 文件夹里有什么？让资源管理器直接告诉你
-date: 2026-12-23
+date: 2026-12-30
 description: 用 Windows 的预览窗格，少打开几个文件夹。
 categories:
   - 技术
