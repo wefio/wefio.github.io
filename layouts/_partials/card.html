@@ -9,6 +9,7 @@
 <div {{ if .Params.pinned }}class="pad"{{ end }}>
 <div class="meta">{{ if .Params.pinned }}<b>{{ partial "glyph" "pin" }}置顶</b><i></i>{{ end }}
 {{ range first 1 (.GetTerms "categories") }}<b {{ if eq .Title "随笔" }}class="note"{{ end }}>{{ .Title }}</b><i></i>{{ end }}{{ .Date.Format "2006 年 1 月 2 日" }}
-{{ if not .Draft }}<span hidden data-views="{{ .RelPermalink }}"></span>{{ end }}</div>
+{{ if and site.Params.statsUrl (not hugo.IsServer) (eq (urls.Parse site.BaseURL).Host "wefio.github.io") (not .Draft) (not .Params.sample) }}
+<span data-views="{{ .RelPermalink }}">近 7 天 — 次浏览</span>{{ end }}</div>
 <h2>{{ .Title }}</h2><p>{{ .Description | default (.Summary | plainify | truncate 95) }}</p></div></a>
 

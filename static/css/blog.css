@@ -754,15 +754,18 @@ article {
   min-width: 10em;
   font-variant-numeric: tabular-nums;
 }
-.post-reads,
-.stats-trigger {
+.post-reads {
   gap: 5px;
   white-space: nowrap;
 }
-.stats-trigger:hover span {
-  color: var(--blue);
+.meta [data-views] {
+  white-space: nowrap;
+  min-width: 9em;
+  font-variant-numeric: tabular-nums;
 }
 #site-counts {
+  display: grid;
+  gap: 10px;
   margin: 12px 0 0;
   color: var(--mut);
   font-size: 14px;
@@ -770,9 +773,10 @@ article {
 #site-counts div {
   display: flex;
   justify-content: space-between;
-  padding: 4px 8px;
+  gap: 8px;
 }
 #site-counts dd {
+  margin: 0;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }

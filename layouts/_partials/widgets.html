@@ -14,12 +14,10 @@
 {{ if and .IsHome site.Params.statsUrl (not hugo.IsServer) (eq (urls.Parse site.BaseURL).Host "wefio.github.io") }}
 <section>
   <h3>{{ partial "glyph" "audio-lines" }}站点统计</h3>
-  <button class="widgetbox stats-trigger" data-stats="{{ site.Params.statsUrl }}" aria-expanded="false" aria-controls="site-counts">
-    <b>近 7 天</b><span aria-live="polite">查看统计</span>
-  </button>
-  <dl id="site-counts" hidden>
-    <div><dt>访问次数</dt><dd id="visits"></dd></div>
-    <div><dt>页面浏览量</dt><dd id="views"></dd></div>
+  <dl class="widgetbox" id="site-counts" data-stats="{{ site.Params.statsUrl }}">
+    <div><dt>文章总数</dt><dd>{{ len (where site.RegularPages "Section" "posts") }}</dd></div>
+    <div><dt>近 7 天访问次数</dt><dd id="visits">—</dd></div>
+    <div><dt>近 7 天浏览量</dt><dd id="views">—</dd></div>
   </dl>
 </section>
 {{ end }}

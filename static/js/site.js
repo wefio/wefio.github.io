@@ -1,25 +1,10 @@
 "use strict";
-const stats = document.querySelector("button[data-stats]");
+const stats = document.querySelector("#site-counts");
 if (stats) {
-  const label = stats.querySelector("span");
-  const panel = document.querySelector("#site-counts");
   const cards = document.querySelectorAll("[data-views]");
-  const number = (n) => {
-    if (!Number.isFinite(n) || n < 0) throw Error("Missing count");
-    return n.toLocaleString("zh-CN");
-  };
-  const reads = (pages, path) =>
-    "近 7 天 " + number(pages[decodeURI(path)]) + " 次浏览";
-  stats.onclick = async () => {
-    if (!panel.hidden) {
-      panel.hidden = true;
-      stats.setAttribute("aria-expanded", "false");
-      for (const card of cards) card.hidden = true;
-      label.textContent = "查看统计";
-      return;
-    }
-    stats.disabled = true;
-    label.textContent = "查询中…";
+  const number = (n) =>
+    Number.isFinite(n) && n >= 0 ? n.toLocaleString("zh-CN") : "—";
+  (async () => {
     try {
       const response = await fetch(stats.dataset.stats, {
         signal: AbortSignal.timeout(10000),
@@ -32,19 +17,14 @@ if (stats) {
       document.querySelector("#visits").textContent = number(visits);
       document.querySelector("#views").textContent = number(views);
       for (const card of cards) {
-        if (!Object.hasOwn(pages, decodeURI(card.dataset.views))) continue;
-        card.textContent = reads(pages, card.dataset.views);
-        card.hidden = false;
+        const count = pages[decodeURI(card.dataset.views)];
+        card.textContent = "近 7 天 " + number(count) + " 次浏览";
       }
-      panel.hidden = false;
-      stats.setAttribute("aria-expanded", "true");
-      label.textContent = "收起";
     } catch {
-      label.textContent = "统计暂不可用，重试";
-    } finally {
-      stats.disabled = false;
+      stats.title = "统计暂不可用";
+      for (const card of cards) card.textContent = "浏览量暂不可用";
     }
-  };
+  })();
 }
 const codeTools = document.querySelector("#code-tools");
 if (codeTools && navigator.clipboard) {

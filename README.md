@@ -72,7 +72,7 @@ npm run dev
 
 访问统计在 Cloudflare 控制台的 Web Analytics 中查看，选择 `wefio.github.io`。使用站点公开的 JS 片段标识，配置在 `hugo.toml` 的 `params.analyticsToken`，留空可停用。禁止在这里填写 Cloudflare API 密钥。评论组件和统计脚本只在正式域名构建中启用，本地开发服务器不会加载它们。
 
-打开文章时自动查询 Cloudflare Web Analytics，浏览量显示在标题上方。首页点击「查看统计」时再加载站点汇总和文章卡片的浏览量。统计窗口为 UTC 今天及之前六天，缓存五分钟。访问次数不是去重访客数，文章浏览量也不代表读完次数。拦截统计脚本的访问可能不会计入。
+打开文章时自动查询 Cloudflare Web Analytics，浏览量显示在标题上方。首页自动显示文章总数，一次请求同时加载站点汇总和各篇文章的浏览量。统计窗口为 UTC 今天及之前六天，缓存五分钟。访问次数不是去重访客数，文章浏览量也不代表读完次数。拦截统计脚本的访问可能不会计入。
 
 统计 Worker 独立部署。进入 `worker/`，首次部署时使用 `wrangler deploy --var ACCOUNT_ID:你的账户ID`，再用 `wrangler secret put ANALYTICS_TOKEN` 设置仅限该账户的 Account Analytics Read 令牌。后续改动用 `wrangler deploy` 更新，保留线上变量。公开接口仅返回站点汇总和已发布文章路径对应的计数。修改接口地址时同步调整 `hugo.toml` 中的 `statsUrl`。本地预览不发起统计查询。
 

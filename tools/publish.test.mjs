@@ -218,7 +218,16 @@ test("blog release in an isolated repository", async (t) => {
     fs.existsSync(path.join(cwd, "public/vendor/mermaid/mermaid.min.js")),
   );
   assert.doesNotMatch(html("."), /class=giscus/);
-  assert.match(html("."), /data-stats=https:\/\/wefio-blog-stats\.[^ >]+\/stats/);
+  assert.match(
+    html("."),
+    /data-stats=https:\/\/wefio-blog-stats\.[^ >]+\/stats/,
+  );
+  assert.match(html("."), /文章总数/);
+  assert.match(html("."), /data-views=\/posts\/test-note\//);
+  assert.doesNotMatch(
+    html("."),
+    /查看统计|hidden data-views|<button[^>]*data-stats/,
+  );
   assert.match(html("posts/test-note"), /data-post=\/posts\/test-note\//);
   assert.match(html("posts/test-note"), /fetch\(\w+\.dataset\.stats/);
   assert.match(html("posts/test-note"), /<span class=post-reads/);
