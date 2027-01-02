@@ -1,0 +1,42 @@
+{{- $data := partial "share-data.html" . -}}
+{{- $published := .Date.Format "2006-01-02T15:04:05Z07:00" -}}
+{{- $excerpt := $data.description -}}
+{{- if $data.post -}}
+  {{- $parts := slice -}}
+  {{- range findRE `(?s)<p>.*?</p>` .Content 6 -}}
+    {{- $text := replaceRE `\s+` " " (. | plainify | htmlUnescape) | strings.TrimSpace -}}
+    {{- if and $text (not (findRE `^文\s*[/／]` $text)) -}}
+      {{- $parts = $parts | append $text -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $body := delimit $parts " " | string -}}
+  {{- if gt (strings.CountRunes $body) (strings.CountRunes $excerpt) -}}
+    {{- $excerpt = $body | truncate 128 "…" | string -}}
+  {{- end -}}
+{{- end -}}
+<meta name="description" content="{{ $data.description }}">
+<meta property="og:type" content="{{ cond $data.post "article" "website" }}">
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:title" content="{{ $data.title }}">
+<meta property="og:description" content="{{ $excerpt }}">
+{{ with $data.image }}
+<meta property="og:image" content="{{ . }}">
+<meta property="og:image:alt" content="{{ $data.alt }}">
+<meta name="twitter:image" content="{{ . }}">
+<meta name="twitter:image:alt" content="{{ $data.alt }}">
+{{ end }}
+<meta name="twitter:card" content="{{ if $data.image }}summary_large_image{{ else }}summary{{ end }}">
+<meta name="twitter:title" content="{{ $data.title }}">
+<meta name="twitter:description" content="{{ $excerpt }}">
+
+{{ if $data.post }}
+{{ $article := dict "@context" "https://schema.org" "@type" "BlogPosting" "headline" .Title "description" $data.description "mainEntityOfPage" .Permalink "author" (dict "@type" "Person" "name" (.Params.author | default site.Title)) }}
+{{ with $data.image }}{{ $article = merge $article (dict "image" .) }}{{ end }}
+{{ if not .Date.IsZero }}
+<meta property="article:published_time" content="{{ $published }}">
+{{ $article = merge $article (dict "datePublished" $published "dateModified" (.Lastmod.Format "2006-01-02T15:04:05Z07:00")) }}
+{{ end }}
+<script type="application/ld+json">{{ $article | jsonify | safeJS }}</script>
+{{ end }}

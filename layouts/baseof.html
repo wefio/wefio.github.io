@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ if not .IsHome }}{{ .Title }} · {{ end }}{{ site.Title }}</title>
-<meta name="description" content="{{ .Description | default site.Params.subtitle }}">
+{{ partial "social.html" . }}
 {{ if not (partial "indexable.html" .) }}<meta name="robots" content="noindex,follow">{{ end }}
 <link rel="canonical" href="{{ .Permalink }}">
 <link rel="alternate" type="application/rss+xml" href="{{ "index.xml" | relURL }}">

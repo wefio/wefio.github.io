@@ -1,0 +1,50 @@
+{{- $post := and .IsPage (eq .Section "posts") -}}
+{{- $title := cond .IsHome site.Title .Title -}}
+{{- $desc := .Description | plainify | strings.TrimSpace -}}
+{{- if not $desc -}}
+  {{- if .IsHome -}}
+    {{- $desc = printf "%s 的个人博客，记录编程实践、开源项目、仿真实验和生活随笔。" site.Title -}}
+  {{- else if eq .Layout "timeline" -}}
+    {{- $desc = printf "按时间浏览 %s 发布的技术文章和个人随笔。" site.Title -}}
+  {{- else -}}
+    {{- $desc = or (.Summary | plainify | strings.TrimSpace) (.Plain | strings.TrimSpace) site.Params.subtitle -}}
+  {{- end -}}
+{{- end -}}
+{{- $desc = replaceRE "\\s+" " " ($desc | htmlUnescape) | truncate 155 "…" | string -}}
+
+{{- $image := "" -}}
+{{- $alt := $title -}}
+{{- if .IsHome -}}
+  {{- $image = (resources.Get "og/home.jpg").Permalink -}}
+{{- else if .IsPage -}}
+  {{- $path := or .Params.share_image .Params.cover -}}
+  {{- if not $path -}}
+    {{- /* Render Markdown before reading the first image recorded by the render hook. */ -}}
+    {{- $content := .Content -}}
+    {{- with .Store.Get "shareFirst" -}}
+      {{- $path = .src -}}
+      {{- $alt = or .alt $title -}}
+    {{- end -}}
+  {{- end -}}
+  {{- with $path -}}
+    {{- $url := urls.Parse . -}}
+    {{- if eq . "waves" -}}
+      {{- $image = (resources.Get "og/waves.jpg").Permalink -}}
+    {{- else if in (slice "https" "http") $url.Scheme -}}
+      {{- $image = . -}}
+    {{- else if hasPrefix . "/" -}}
+      {{- $image = . | absURL -}}
+    {{- else -}}
+      {{- with $.Resources.Get $url.Path -}}
+        {{- if reflect.IsImageResourceWithMeta . -}}
+          {{- $image = (.Fit "1600x1600 jpg q92").Permalink -}}
+        {{- else -}}
+          {{- $image = .Permalink -}}
+        {{- end -}}
+      {{- else -}}
+        {{- errorf "Missing share image %q on %s" . $.RelPermalink -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict "title" $title "description" $desc "post" $post "image" $image "alt" $alt) -}}

@@ -92,6 +92,12 @@ npm run dev
 
 统计 Worker 独立部署。进入 `worker/`，首次部署时使用 `wrangler deploy --var ACCOUNT_ID:你的账户ID`，再用 `wrangler secret put ANALYTICS_TOKEN` 设置仅限该账户的 Account Analytics Read 令牌。后续改动用 `wrangler deploy` 更新，保留线上变量。公开接口仅返回站点汇总和已发布文章路径对应的计数。修改接口地址时同步调整 `hugo.toml` 中的 `statsUrl`。本地预览不发起统计查询。
 
+## 链接分享预览
+
+首页使用固定品牌图。文章和独立页面依次选取 YAML 中的 `share_image`、`cover`、正文第一张 Markdown 图片。没有图片时只提供标题和摘要。内置 `cover: waves` 使用蓝色波形图。分享图不会叠加标题，也不改变首页的文章卡片。
+
+指定分享图可写 `share_image: images/share.jpg`，文件放在文章目录中。页面描述优先读取 `description`，缺省时依次取摘要、正文和站点副标题。构建输出 Open Graph、Twitter Card 和文章 BlogPosting JSON-LD，具体排版由接收链接的平台决定。
+
 ## 收录和发布检查
 
 首页、正式文章、独立页面和有内容的专题栏目会写入站点地图。分类、标签、重复列表和空栏目保留站内导航，标记为 `noindex,follow`。单页可在 YAML 中设置 `noindex: true`，它仍会公开发布，私密内容请留在本地。Mermaid 在图表距离可视区域 500 像素以内时加载。

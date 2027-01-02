@@ -21,12 +21,27 @@ class Page(HTMLParser):
         self.ids = set()
         self.canonical = None
         self.noindex = False
+        self.meta = {}
+        self.article = None
+        self.in_json = False
         self.headings = 0
         self.feed(file.read_text(encoding="utf8"))
         self.close()
 
+    def handle_data(self, data):
+        if self.in_json:
+            self.article = json.loads(data)
+
+    def handle_endtag(self, tag):
+        if tag == "script":
+            self.in_json = False
+
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        if tag == "meta":
+            self.meta[a.get("property") or a.get("name")] = a.get("content") or ""
+        if tag == "script" and a.get("type") == "application/ld+json":
+            self.in_json = True
         if "id" in a:
             self.ids.add(a["id"])
         if tag == "h1":
@@ -68,6 +83,21 @@ for file, page in pages.items():
     if not page.canonical or not page.canonical.startswith(base) or target(page.canonical) != file:
         errors.append(f"Invalid canonical: {file}")
         continue
+    meta = page.meta
+    image = meta.get("og:image", "")
+    if not (meta.get("description") and meta.get("og:title") and
+            meta.get("og:url") == page.canonical and
+            meta.get("og:description") and meta["og:description"] == meta.get("twitter:description") and
+            meta.get("twitter:title") == meta["og:title"] and
+            meta.get("twitter:card") == ("summary_large_image" if image else "summary") and
+            meta.get("twitter:image", "") == image):
+        errors.append(f"Invalid sharing metadata: {file}")
+    if image:
+        dest = target(image)
+        if urlsplit(image).scheme not in ("https", "http") or (dest and not dest.is_file()):
+            errors.append(f"Invalid share image: {file} -> {image}")
+    elif file == root / "index.html":
+        errors.append("Missing homepage image")
     if not page.noindex:
         expected.add(page.canonical)
     for href in page.urls:
@@ -90,6 +120,15 @@ if header["ids"] != [doc["permalink"] for doc in docs] or header["titles"] != [d
     errors.append("Search index URLs or titles differ from index.json")
 if not posts.issubset(pages):
     errors.append("Search points to a missing page")
+for post in posts.intersection(pages):
+    page = pages[post]
+    article = page.article or {}
+    if not (page.meta.get("og:type") == "article" and
+            article.get("@type") == "BlogPosting" and
+            article.get("mainEntityOfPage") == page.canonical and
+            article.get("image") == page.meta.get("og:image") and
+            article.get("headline") == page.meta.get("og:title")):
+        errors.append(f"Invalid BlogPosting: {post}")
 feed = ElementTree.parse(root / "index.xml")
 for item in feed.findall("./channel/item"):
     if target(item.findtext("link", "")) not in pages:

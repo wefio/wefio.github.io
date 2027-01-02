@@ -1,3 +1,6 @@
+{{- if and (not (.Page.Store.Get "shareFirst")) .Destination -}}
+  {{- .Page.Store.Set "shareFirst" (dict "src" .Destination "alt" .PlainText) -}}
+{{- end -}}
 {{- $url := urls.Parse .Destination -}}
 {{- $src := .Destination -}}
 {{- $largeSrc := $src -}}

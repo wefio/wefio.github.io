@@ -158,7 +158,7 @@ test("blog release in an isolated repository", async (t) => {
     .toFile(optimized);
   fs.writeFileSync(
     local,
-    draft.replace("draft: true", "draft: false") +
+    draft.replace("draft: true", "draft: false\ncover: photo.jpg.webp") +
       "\n![界面](" +
       picture +
       ' "窗口右侧的预览")\n\n![](photo.jpg.webp)\n\n行内 ![图标](' +
@@ -171,6 +171,23 @@ test("blog release in an isolated repository", async (t) => {
     "utf8",
   );
   assert.doesNotMatch(page, /class=giscus|data-cf-beacon|data-stats=/);
+  assert.match(page, /property="?og:description"? content="?正文/);
+  const shareUrl = (html) =>
+    html.match(/property="?og:image"? content="?([^" >]+)/)?.[1];
+  assert.match(shareUrl(page), /photo\.jpg/);
+  fs.writeFileSync(
+    local,
+    fs
+      .readFileSync(local, "utf8")
+      .replace("cover:", "share_image: 测试 1.png\ncover:"),
+  );
+  const firstImage = path.join(cwd, "content/posts/first-image");
+  fs.mkdirSync(firstImage);
+  fs.copyFileSync(optimized, path.join(firstImage, "图 1.webp"));
+  fs.writeFileSync(
+    path.join(firstImage, "index.md"),
+    draft.replace("draft: true", "draft: false") + "\n![截图](图%201.webp)\n",
+  );
   const closed = path.join(cwd, "content/posts/no-comments");
   fs.mkdirSync(closed);
   fs.writeFileSync(
@@ -207,6 +224,14 @@ test("blog release in an isolated repository", async (t) => {
     /class=giscus data-repo=wefio\/wefio.github.io/,
   );
   assert.doesNotMatch(html("posts/no-comments"), /comments-title|class=giscus/);
+  const custom = shareUrl(html("posts/test-note"));
+  assert.match(decodeURIComponent(custom), /测试/);
+  assert.match(decodeURIComponent(shareUrl(html("posts/first-image"))), /图/);
+  assert.equal(shareUrl(html("posts/no-comments")), undefined);
+  assert.doesNotMatch(
+    html("posts/no-comments"),
+    /twitter:image|summary_large_image|"image":/,
+  );
   const rich = html("posts/no-comments");
   assert.doesNotMatch(page, /lab\/experiments\.js/);
   assert.match(rich, /lab\/experiments\.js/);
